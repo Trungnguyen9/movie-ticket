@@ -1,0 +1,73 @@
+import '../../core/constants/api_constants.dart';
+import '../../core/network/dio_client.dart';
+import '../models/ticket_model.dart';
+import '../models/user_model.dart';
+
+class TicketRemoteDataSource {
+  final DioClient _client;
+
+  TicketRemoteDataSource(this._client);
+
+  Future<List<TicketModel>> getUserTickets() async {
+    final response = await _client.dio.get(ApiConstants.userTickets);
+    if (response.statusCode == 200 && response.data is List) {
+      return (response.data as List)
+          .map((e) => TicketModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+    return [];
+  }
+
+  Future<TicketModel> getTicketDetail(int id) async {
+    final response =
+        await _client.dio.get('${ApiConstants.ticketDetail}/$id');
+    if (response.statusCode == 200 && response.data != null) {
+      return TicketModel.fromJson(response.data as Map<String, dynamic>);
+    }
+    throw Exception('Không tìm thấy thông tin vé');
+  }
+}
+
+class UserRemoteDataSource {
+  final DioClient _client;
+
+  UserRemoteDataSource(this._client);
+
+  Future<UserModel> getUserInfo() async {
+    final response = await _client.dio.get(ApiConstants.userInfo);
+    if (response.statusCode == 200 && response.data != null) {
+      return UserModel.fromJson(response.data as Map<String, dynamic>);
+    }
+    throw Exception('Không thể lấy thông tin người dùng');
+  }
+
+  Future<bool> rateMovie(int movieId, double score, String comment) async {
+    try {
+      final response = await _client.dio.post(
+        ApiConstants.rateMovie,
+        data: {
+          'movieId': movieId,
+          'score': score,
+          'comment': comment,
+        },
+      );
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<List<RatingModel>> getMovieRatings(int movieId) async {
+    try {
+      final response =
+          await _client.dio.get('${ApiConstants.movieRatings}/$movieId');
+      if (response.statusCode == 200 && response.data is List) {
+        return (response.data as List)
+            .map((e) => RatingModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (_) {}
+    return [];
+  }
+}
+

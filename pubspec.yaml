@@ -1,0 +1,45 @@
+name: movie_ticket_flutter
+description: "A modern cinema movie ticket booking application built with Flutter & Dart, integrated with Spring Boot Backend."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # State Management & DI
+  flutter_riverpod: ^2.5.1
+
+  # Routing
+  go_router: ^14.2.0
+
+  # Networking
+  dio: ^5.4.3+1
+
+  # Security & Storage
+  flutter_secure_storage: ^9.2.2
+
+  # UI & Images
+  cached_network_image: ^3.3.1
+  flutter_spinkit: ^5.2.1
+  qr_flutter: ^4.1.0
+  cupertino_icons: ^1.0.8
+
+  # Utilities
+  intl: ^0.19.0
+  url_launcher: ^6.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+
