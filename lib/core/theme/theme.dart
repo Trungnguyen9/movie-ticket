@@ -33,7 +33,7 @@ class CinemaTheme {
         ),
         iconTheme: IconThemeData(color: CinemaColors.textPrimary),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: CinemaColors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

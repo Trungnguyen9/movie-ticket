@@ -31,12 +31,12 @@ class CinemaMovieCard extends StatelessWidget {
           ],
         ),
         clipBehavior: Clip.antiAlias,
+
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Movie Poster with 2:3 ratio
-            AspectRatio(
-              aspectRatio: 2 / 3,
+            // Movie Poster - Flexible height
+            Expanded(
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -67,7 +67,10 @@ class CinemaMovieCard extends StatelessWidget {
                     top: 8,
                     right: 8,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withOpacity(0.75),
                         borderRadius: BorderRadius.circular(6),
@@ -75,10 +78,15 @@ class CinemaMovieCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.star, color: CinemaColors.secondary, size: 13),
+                          const Icon(
+                            Icons.star,
+                            color: CinemaColors.secondary,
+                            size: 13,
+                          ),
                           const SizedBox(width: 3),
                           Text(
-                            (movie.avg > 0 ? movie.avg : 8.5).toStringAsFixed(1),
+                            (movie.avg > 0 ? movie.avg : 8.5)
+                                .toStringAsFixed(1),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 11,
@@ -118,6 +126,7 @@ class CinemaMovieCard extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     movie.title,
@@ -133,11 +142,15 @@ class CinemaMovieCard extends StatelessWidget {
                   Row(
                     children: [
                       if (movie.category != null) ...[
-                        Text(
-                          movie.category!.name,
-                          style: const TextStyle(
-                            color: CinemaColors.textSecondary,
-                            fontSize: 11,
+                        Flexible(
+                          child: Text(
+                            movie.category!.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: CinemaColors.textSecondary,
+                              fontSize: 11,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 6),
