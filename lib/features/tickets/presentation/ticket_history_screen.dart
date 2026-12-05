@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/colors.dart';
+import '../../../core/theme/spacing.dart';
+import '../../../core/theme/typography.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/cinema_app_bar.dart';
+import '../../../core/widgets/cinema_badge.dart';
 import '../../../core/widgets/cinema_bottom_bar.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../data/models/ticket_model.dart';
@@ -18,9 +22,9 @@ class TicketHistoryScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: CinemaColors.background,
-      appBar: AppBar(
-        title: const Text('Vé Của Tôi'),
-        automaticallyImplyLeading: false,
+      appBar: const CinemaAppBar(
+        title: 'Vé Của Tôi',
+        showBack: false,
       ),
       bottomNavigationBar: CinemaBottomBar(
         currentIndex: 1,
@@ -30,7 +34,7 @@ class TicketHistoryScreen extends ConsumerWidget {
         },
       ),
       body: ticketsAsync.when(
-        loading: () => const CinemaLoadingView(message: 'Đang tải lịch sử vé...'),
+        loading: () => const CinemaListSkeleton(itemCount: 4),
         error: (err, _) => CinemaErrorView(
           message: 'Không thể tải lịch sử vé: $err',
           onRetry: () => ref.refresh(userTicketsProvider),
@@ -38,7 +42,8 @@ class TicketHistoryScreen extends ConsumerWidget {
         data: (tickets) {
           if (tickets.isEmpty) {
             return CinemaEmptyView(
-              message: 'Bạn chưa có vé xem phim nào.\nHãy đặt vé để thưởng thức các siêu phẩm rạp chiếu!',
+              message:
+                  'Bạn chưa có vé xem phim nào.\nHãy đặt vé để thưởng thức các siêu phẩm rạp chiếu!',
               icon: Icons.confirmation_number_outlined,
               actionText: 'KHÁM PHÁ PHIM NGAY',
               onAction: () => context.go('/home'),
@@ -65,94 +70,135 @@ class TicketHistoryScreen extends ConsumerWidget {
   }
 
   Widget _buildTicketCard(BuildContext context, TicketModel ticket) {
-    return GestureDetector(
-      onTap: () => context.push('/ticket/${ticket.id}'),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: CinemaColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: CinemaColors.border),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // QR Thumbnail
-            Container(
-              width: 76,
-              height: 76,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
+    return Material(
+      color: CinemaColors.surface,
+      borderRadius: CinemaRadius.lgAll,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/ticket/${ticket.id}'),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: CinemaRadius.lgAll,
+            border: Border.all(color: CinemaColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: CinemaColors.navyDark.withValues(alpha: 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
               ),
-              padding: const EdgeInsets.all(4),
-              child: CachedNetworkImage(
-                imageUrl: ticket.qrCodeUrl,
-                fit: BoxFit.contain,
-                errorWidget: (_, __, ___) => const Icon(Icons.qr_code, color: Colors.black54),
+            ],
+          ),
+          child: Row(
+            children: [
+              // QR Thumbnail
+              Container(
+                width: 78,
+                height: 78,
+                decoration: BoxDecoration(
+                  color: CinemaColors.navyFaint,
+                  borderRadius: CinemaRadius.mdAll,
+                  border: Border.all(color: CinemaColors.border),
+                ),
+                padding: const EdgeInsets.all(6),
+                child: CachedNetworkImage(
+                  imageUrl: ticket.qrCodeUrl,
+                  fit: BoxFit.contain,
+                  errorWidget: (_, __, ___) =>
+                      const Icon(Icons.qr_code_2, color: CinemaColors.navyMid, size: 36),
+                ),
               ),
-            ),
-            const SizedBox(width: 14),
+              const SizedBox(width: 14),
 
-            // Ticket Details
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    ticket.movieTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    ticket.auditoriumName,
-                    style: const TextStyle(color: CinemaColors.textSecondary, fontSize: 12),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(Icons.chair_outlined, size: 14, color: CinemaColors.primary),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Ghế: ${ticket.seatNumbers.join(", ")}',
-                        style: const TextStyle(
-                          color: CinemaColors.primary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
+              // Ticket Details
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '#${ticket.id}',
+                          style: CinemaTypography.condensed(
+                            color: CinemaColors.textMuted,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    Formatters.formatCurrency(ticket.totalPrice),
-                    style: const TextStyle(
-                      color: CinemaColors.secondary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
+                        const CinemaBadge(
+                          label: 'Hợp lệ',
+                          variant: CinemaBadgeVariant.success,
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      ticket.movieTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: CinemaTypography.condensed(
+                        color: CinemaColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      ticket.auditoriumName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: CinemaTypography.condensed(
+                        color: CinemaColors.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Row(
+                            children: [
+                              const Icon(Icons.chair_outlined,
+                                  size: 14, color: CinemaColors.primary),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  'Ghế: ${ticket.seatNumbers.join(", ")}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: CinemaTypography.condensed(
+                                    color: CinemaColors.primary,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          Formatters.formatCurrency(ticket.totalPrice),
+                          style: CinemaTypography.condensed(
+                            color: CinemaColors.navyDark,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
 
-            const Icon(Icons.chevron_right, color: CinemaColors.textMuted),
-          ],
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right, color: CinemaColors.navyLight),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-

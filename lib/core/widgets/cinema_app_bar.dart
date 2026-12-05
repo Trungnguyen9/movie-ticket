@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/colors.dart';
+import '../theme/typography.dart';
 
 class CinemaAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -18,37 +19,32 @@ class CinemaAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: CinemaColors.background,
+      backgroundColor: CinemaColors.navyDark,
+      foregroundColor: Colors.white,
       elevation: 0,
       centerTitle: true,
+      automaticallyImplyLeading: false,
       leading: showBack
           ? IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-              color: CinemaColors.textPrimary,
+              icon: const Icon(Icons.arrow_back_ios_new, size: 19),
+              color: Colors.white,
+              tooltip: 'Quay lại',
               onPressed: onBackClick ?? () => Navigator.of(context).maybePop(),
             )
           : null,
       title: Text(
         title,
-        style: const TextStyle(
-          color: CinemaColors.textPrimary,
+        style: CinemaTypography.condensed(
+          color: Colors.white,
           fontSize: 18,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 0.2,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.3,
         ),
       ),
       actions: actions,
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(1),
-        child: Container(
-          color: CinemaColors.border.withOpacity(0.5),
-          height: 1,
-        ),
-      ),
     );
   }
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 1);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }
-
