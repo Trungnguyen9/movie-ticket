@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/colors.dart';
+import '../theme/spacing.dart';
+import '../theme/typography.dart';
 
 class CinemaBottomBar extends StatelessWidget {
   final int currentIndex;
@@ -16,23 +18,24 @@ class CinemaBottomBar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: CinemaColors.surface,
-        border: Border(
+        border: const Border(
           top: BorderSide(
-            color: CinemaColors.border.withOpacity(0.8),
+            color: CinemaColors.border,
             width: 1,
           ),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.4),
+            color: CinemaColors.navyDark.withValues(alpha: 0.06),
             blurRadius: 12,
-            offset: const Offset(0, -2),
+            offset: const Offset(0, -3),
           ),
         ],
       ),
       child: SafeArea(
+        top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -68,39 +71,41 @@ class CinemaBottomBar extends StatelessWidget {
     required String label,
   }) {
     final isSelected = currentIndex == index;
-    return GestureDetector(
-      onTap: () => onTap(index),
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? CinemaColors.primary.withOpacity(0.15)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(
-              isSelected ? activeIcon : icon,
-              color: isSelected ? CinemaColors.primary : CinemaColors.textMuted,
-              size: 24,
-            ),
+    return Expanded(
+      child: InkWell(
+        onTap: () => onTap(index),
+        borderRadius: CinemaRadius.mdAll,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+                decoration: BoxDecoration(
+                  color: isSelected ? CinemaColors.primaryPale : Colors.transparent,
+                  borderRadius: CinemaRadius.pillAll,
+                ),
+                child: Icon(
+                  isSelected ? activeIcon : icon,
+                  color: isSelected ? CinemaColors.primary : CinemaColors.navyLight,
+                  size: 23,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                style: CinemaTypography.condensed(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                  color: isSelected ? CinemaColors.primary : CinemaColors.navyLight,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              color: isSelected ? CinemaColors.primary : CinemaColors.textMuted,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
-

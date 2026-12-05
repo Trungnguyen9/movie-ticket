@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/colors.dart';
+import '../theme/spacing.dart';
+import '../theme/typography.dart';
+import 'cinema_button.dart';
 
 class CinemaConfirmDialog extends StatelessWidget {
   final String title;
@@ -44,61 +47,69 @@ class CinemaConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: CinemaColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: CinemaRadius.lgAll),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: const TextStyle(
-                color: CinemaColors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: isDestructive ? CinemaColors.errorPale : CinemaColors.primaryPale,
+                    borderRadius: CinemaRadius.smAll,
+                  ),
+                  child: Icon(
+                    isDestructive ? Icons.warning_amber_rounded : Icons.help_outline,
+                    color: isDestructive ? CinemaColors.error : CinemaColors.primary,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: CinemaTypography.condensed(
+                      color: CinemaColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             Text(
               message,
-              style: const TextStyle(
+              style: CinemaTypography.condensed(
                 color: CinemaColors.textSecondary,
                 fontSize: 14,
-                height: 1.4,
+                height: 1.45,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 22),
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
-                  child: Text(
-                    cancelText,
-                    style: const TextStyle(
-                      color: CinemaColors.textMuted,
-                      fontWeight: FontWeight.w600,
-                    ),
+                Expanded(
+                  child: CinemaButton(
+                    text: cancelText,
+                    variant: CinemaButtonVariant.secondary,
+                    height: 44,
+                    onPressed: () => Navigator.of(context).pop(false),
                   ),
                 ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: onConfirm,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isDestructive
-                        ? CinemaColors.error
-                        : CinemaColors.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: Text(
-                    confirmText,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: CinemaButton(
+                    text: confirmText,
+                    variant: isDestructive
+                        ? CinemaButtonVariant.danger
+                        : CinemaButtonVariant.primary,
+                    height: 44,
+                    onPressed: onConfirm,
                   ),
                 ),
               ],
@@ -109,4 +120,3 @@ class CinemaConfirmDialog extends StatelessWidget {
     );
   }
 }
-

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/colors.dart';
+import '../../../core/theme/spacing.dart';
+import '../../../core/theme/typography.dart';
 import '../../../core/widgets/cinema_button.dart';
 import '../../../core/widgets/cinema_text_field.dart';
 import '../providers/auth_provider.dart';
@@ -54,20 +56,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Cinema Logo & Header
+                  // Brand Logo & Header
                   Center(
                     child: Container(
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
-                        color: CinemaColors.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: CinemaColors.primary, width: 2),
+                        color: CinemaColors.navyDark,
+                        borderRadius: CinemaRadius.xlAll,
                         boxShadow: [
                           BoxShadow(
-                            color: CinemaColors.primary.withOpacity(0.35),
+                            color: CinemaColors.navyDark.withValues(alpha: 0.2),
                             blurRadius: 16,
-                            offset: const Offset(0, 4),
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),
@@ -79,131 +80,154 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Center(
+                  Center(
                     child: Text(
                       'CINEMA TICKET',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
+                      style: CinemaTypography.condensed(
+                        color: CinemaColors.textPrimary,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.5,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  const Center(
+                  const SizedBox(height: 4),
+                  Center(
                     child: Text(
-                      'Đặt vé xem phim trực tuyến đỉnh cao',
-                      style: TextStyle(
-                        color: CinemaColors.textSecondary,
-                        fontSize: 13,
+                      'Đăng nhập để đặt vé và quản lý lịch xem phim',
+                      textAlign: TextAlign.center,
+                      style: CinemaTypography.condensed(
+                        color: CinemaColors.textMuted,
+                        fontSize: 14,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 28),
 
-                  // Error card
-                  if (authState.error != null) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: CinemaColors.error.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: CinemaColors.error.withOpacity(0.4)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.error_outline,
-                              color: CinemaColors.error, size: 20),
-                          const SizedBox(width: 10),
-                          Expanded(
+                  // Form Card
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: CinemaColors.surface,
+                      borderRadius: CinemaRadius.lgAll,
+                      border: Border.all(color: CinemaColors.border),
+                      boxShadow: [
+                        BoxShadow(
+                          color: CinemaColors.navyDark.withValues(alpha: 0.05),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (authState.error != null) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: CinemaColors.errorPale,
+                              borderRadius: CinemaRadius.smAll,
+                              border: Border.all(
+                                  color: CinemaColors.error.withValues(alpha: 0.4)),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.error_outline,
+                                    color: CinemaColors.error, size: 20),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    authState.error!,
+                                    style: CinemaTypography.condensed(
+                                      color: CinemaColors.error,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+
+                        CinemaTextField(
+                          controller: _emailController,
+                          label: 'Email',
+                          hint: 'Nhập email của bạn',
+                          prefixIcon: Icons.email_outlined,
+                          keyboardType: TextInputType.emailAddress,
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) {
+                              return 'Vui lòng nhập email';
+                            }
+                            if (!v.contains('@')) return 'Email không hợp lệ';
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        CinemaTextField(
+                          controller: _passwordController,
+                          label: 'Mật khẩu',
+                          hint: 'Nhập mật khẩu',
+                          prefixIcon: Icons.lock_outline,
+                          isPassword: true,
+                          validator: (v) {
+                            if (v == null || v.isEmpty) {
+                              return 'Vui lòng nhập mật khẩu';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 6),
+
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () => context.push('/reset-password'),
                             child: Text(
-                              authState.error!,
-                              style: const TextStyle(
-                                color: CinemaColors.error,
+                              'Quên mật khẩu?',
+                              style: CinemaTypography.condensed(
+                                color: CinemaColors.primary,
                                 fontSize: 13,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-
-                  // Email
-                  CinemaTextField(
-                    controller: _emailController,
-                    label: 'Email',
-                    hint: 'Nhập email của bạn',
-                    prefixIcon: Icons.email_outlined,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Vui lòng nhập email';
-                      if (!v.contains('@')) return 'Email không hợp lệ';
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Password
-                  CinemaTextField(
-                    controller: _passwordController,
-                    label: 'Mật khẩu',
-                    hint: 'Nhập mật khẩu',
-                    prefixIcon: Icons.lock_outline,
-                    isPassword: true,
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Vui lòng nhập mật khẩu';
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Forgot Password
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () => context.push('/reset-password'),
-                      child: const Text(
-                        'Quên mật khẩu?',
-                        style: TextStyle(
-                          color: CinemaColors.secondary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
                         ),
-                      ),
+                        const SizedBox(height: 12),
+
+                        CinemaButton(
+                          text: 'ĐĂNG NHẬP',
+                          isLoading: authState.isLoading,
+                          onPressed: _onLogin,
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 22),
 
-                  // Login Button
-                  CinemaButton(
-                    text: 'ĐĂNG NHẬP',
-                    isLoading: authState.isLoading,
-                    onPressed: _onLogin,
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Register prompt
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Chưa có tài khoản? ',
-                        style: TextStyle(
+                        style: CinemaTypography.condensed(
                           color: CinemaColors.textSecondary,
                           fontSize: 14,
                         ),
                       ),
                       GestureDetector(
                         onTap: () => context.push('/signup'),
-                        child: const Text(
+                        child: Text(
                           'Đăng ký ngay',
-                          style: TextStyle(
+                          style: CinemaTypography.condensed(
                             color: CinemaColors.primary,
                             fontSize: 14,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -218,4 +242,3 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 }
-

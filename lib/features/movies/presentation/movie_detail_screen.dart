@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/colors.dart';
+import '../../../core/theme/spacing.dart';
+import '../../../core/theme/typography.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/cinema_app_bar.dart';
 import '../../../core/widgets/cinema_button.dart';
@@ -26,7 +28,7 @@ class MovieDetailScreen extends ConsumerWidget {
     final uri = Uri.tryParse(trailerUrl);
     if (uri != null && await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
+    } else if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Không thể mở liên kết trailer')),
       );
@@ -42,8 +44,15 @@ class MovieDetailScreen extends ConsumerWidget {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
           backgroundColor: CinemaColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text('Đánh giá phim', style: TextStyle(color: Colors.white, fontSize: 18)),
+          shape: RoundedRectangleBorder(borderRadius: CinemaRadius.lgAll),
+          title: Text(
+            'Đánh giá phim',
+            style: CinemaTypography.condensed(
+              color: CinemaColors.textPrimary,
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,14 +60,24 @@ class MovieDetailScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Điểm đánh giá:', style: TextStyle(color: CinemaColors.textSecondary)),
+                  Text(
+                    'Điểm đánh giá:',
+                    style: CinemaTypography.condensed(
+                      color: CinemaColors.textSecondary,
+                      fontSize: 14,
+                    ),
+                  ),
                   Row(
                     children: [
-                      const Icon(Icons.star, color: CinemaColors.secondary, size: 20),
+                      const Icon(Icons.star_rounded, color: CinemaColors.warning, size: 22),
                       const SizedBox(width: 4),
                       Text(
                         selectedScore.toStringAsFixed(1),
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                        style: CinemaTypography.condensed(
+                          color: CinemaColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 18,
+                        ),
                       ),
                     ],
                   ),
@@ -70,20 +89,25 @@ class MovieDetailScreen extends ConsumerWidget {
                 max: 10.0,
                 divisions: 9,
                 activeColor: CinemaColors.primary,
-                inactiveColor: CinemaColors.border,
+                inactiveColor: CinemaColors.navyPale,
                 onChanged: (val) => setState(() => selectedScore = val),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: commentController,
                 maxLines: 3,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                style: CinemaTypography.condensed(
+                  color: CinemaColors.textPrimary,
+                  fontSize: 14,
+                ),
                 decoration: InputDecoration(
                   hintText: 'Nhận xét của bạn về bộ phim...',
-                  hintStyle: const TextStyle(color: CinemaColors.textMuted, fontSize: 13),
+                  hintStyle: CinemaTypography.condensed(
+                    color: CinemaColors.textMuted,
+                    fontSize: 13,
+                  ),
                   filled: true,
-                  fillColor: CinemaColors.surfaceElevated,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                  fillColor: CinemaColors.navyFaint,
                 ),
               ),
             ],
@@ -91,7 +115,13 @@ class MovieDetailScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('HỦY', style: TextStyle(color: CinemaColors.textMuted)),
+              child: Text(
+                'HỦY',
+                style: CinemaTypography.condensed(
+                  color: CinemaColors.textMuted,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -102,12 +132,14 @@ class MovieDetailScreen extends ConsumerWidget {
                     .submitRating(selectedScore, comment);
                 if (success && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Đã gửi đánh giá thành công!'), backgroundColor: CinemaColors.success),
+                    const SnackBar(
+                      content: Text('Đã gửi đánh giá thành công!'),
+                      backgroundColor: CinemaColors.success,
+                    ),
                   );
                 }
               },
-              style: ElevatedButton.styleFrom(backgroundColor: CinemaColors.primary),
-              child: const Text('GỬI', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              child: const Text('GỬI'),
             ),
           ],
         ),
@@ -146,188 +178,202 @@ class MovieDetailScreen extends ConsumerWidget {
         children: [
           CustomScrollView(
             slivers: [
-              // Hero Header with Poster & Backdrop
+              // Navy Dark Hero Header with Backdrop + Poster
               SliverToBoxAdapter(
-                child: Stack(
-                  children: [
-                    // Backdrop Image
-                    AspectRatio(
-                      aspectRatio: 16 / 10,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          CachedNetworkImage(
-                            imageUrl: movie.poster,
-                            fit: BoxFit.cover,
-                          ),
-                          Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                                colors: [
-                                  CinemaColors.background,
-                                  CinemaColors.background.withOpacity(0.5),
-                                  Colors.transparent,
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Top App Bar Icons
-                    SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Container(
+                  color: CinemaColors.navyDark,
+                  child: Stack(
+                    children: [
+                      // Backdrop Image
+                      AspectRatio(
+                        aspectRatio: 16 / 10,
+                        child: Stack(
+                          fit: StackFit.expand,
                           children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.6),
-                                shape: BoxShape.circle,
-                              ),
-                              child: IconButton(
-                                icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
-                                onPressed: () => Navigator.of(context).maybePop(),
-                              ),
+                            CachedNetworkImage(
+                              imageUrl: movie.poster,
+                              fit: BoxFit.cover,
+                              errorWidget: (_, __, ___) => Container(color: CinemaColors.navyMid),
                             ),
                             Container(
                               decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.6),
-                                shape: BoxShape.circle,
-                              ),
-                              child: IconButton(
-                                icon: const Icon(Icons.share_outlined, color: Colors.white, size: 20),
-                                onPressed: () {},
+                                gradient: LinearGradient(
+                                  begin: Alignment.bottomCenter,
+                                  end: Alignment.topCenter,
+                                  colors: [
+                                    CinemaColors.navyDark,
+                                    CinemaColors.navyDark.withValues(alpha: 0.65),
+                                    CinemaColors.navyDark.withValues(alpha: 0.25),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
 
-                    // Movie Info on top of Backdrop
-                    Positioned(
-                      bottom: 0,
-                      left: 20,
-                      right: 20,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          // Poster Card
-                          Container(
-                            width: 110,
-                            height: 160,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: CinemaColors.border, width: 1.5),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.6),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
+                      // Top Bar Actions
+                      SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: CinemaColors.navyDark.withValues(alpha: 0.72),
+                                  shape: BoxShape.circle,
                                 ),
-                              ],
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: CachedNetworkImage(
-                              imageUrl: movie.poster,
-                              fit: BoxFit.cover,
-                            ),
+                                child: IconButton(
+                                  icon: const Icon(Icons.arrow_back_ios_new,
+                                      color: Colors.white, size: 18),
+                                  onPressed: () => Navigator.of(context).maybePop(),
+                                ),
+                              ),
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: CinemaColors.navyDark.withValues(alpha: 0.72),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: IconButton(
+                                  icon: const Icon(Icons.rate_review_outlined,
+                                      color: Colors.white, size: 20),
+                                  tooltip: 'Đánh giá phim',
+                                  onPressed: () => _showRatingDialog(context, ref),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 16),
-                          // Title & Meta
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  movie.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    const Icon(Icons.star, color: CinemaColors.secondary, size: 16),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      (movie.avg > 0 ? movie.avg : 8.5).toStringAsFixed(1),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    const Icon(Icons.schedule, color: CinemaColors.textMuted, size: 15),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      '${movie.duration} phút',
-                                      style: const TextStyle(
-                                        color: CinemaColors.textSecondary,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                if (movie.category != null)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: CinemaColors.surfaceElevated,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      movie.category!.name,
-                                      style: const TextStyle(color: CinemaColors.secondary, fontSize: 11, fontWeight: FontWeight.bold),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+
+                      // Poster + Title & Meta anchored at bottom of hero
+                      Positioned(
+                        bottom: 16,
+                        left: 20,
+                        right: 20,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Container(
+                              width: 108,
+                              height: 156,
+                              decoration: BoxDecoration(
+                                borderRadius: CinemaRadius.mdAll,
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.5),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.45),
+                                    blurRadius: 14,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ],
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: CachedNetworkImage(
+                                imageUrl: movie.poster,
+                                fit: BoxFit.cover,
+                                errorWidget: (_, __, ___) => Container(
+                                  color: CinemaColors.navyMid,
+                                  child: const Icon(Icons.movie, color: Colors.white54),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (movie.category != null) ...[
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 3),
+                                      decoration: BoxDecoration(
+                                        color: CinemaColors.primary,
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      child: Text(
+                                        movie.category!.name.toUpperCase(),
+                                        style: CinemaTypography.condensed(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.5,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                  ],
+                                  Text(
+                                    movie.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: CinemaTypography.condensed(
+                                      color: Colors.white,
+                                      fontSize: 21,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.15,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      const Icon(Icons.star_rounded,
+                                          color: CinemaColors.warning, size: 17),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        (movie.avg > 0 ? movie.avg : 8.5).toStringAsFixed(1),
+                                        style: CinemaTypography.condensed(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      const Icon(Icons.schedule,
+                                          color: CinemaColors.navyPale, size: 15),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '${movie.duration} phút',
+                                        style: CinemaTypography.condensed(
+                                          color: CinemaColors.navyPale,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
-              // Action Buttons: Trailer
+              // Action Buttons: Trailer & Rate
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
                   child: Row(
                     children: [
                       Expanded(
-                        child: CinemaOutlinedButton(
-                          text: 'Xem Trailer',
+                        child: CinemaButton(
+                          text: 'XEM TRAILER',
                           icon: Icons.play_circle_outline,
-                          borderColor: CinemaColors.primary,
-                          textColor: CinemaColors.primary,
+                          variant: CinemaButtonVariant.outlined,
                           onPressed: () => _launchTrailer(context, movie.trailer),
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Container(
-                        height: 50,
-                        width: 50,
-                        decoration: BoxDecoration(
-                          color: CinemaColors.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: CinemaColors.border),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.rate_review_outlined, color: CinemaColors.secondary),
+                      Expanded(
+                        child: CinemaButton(
+                          text: 'ĐÁNH GIÁ',
+                          icon: Icons.star_outline_rounded,
+                          variant: CinemaButtonVariant.secondary,
                           onPressed: () => _showRatingDialog(context, ref),
                         ),
                       ),
@@ -336,57 +382,55 @@ class MovieDetailScreen extends ConsumerWidget {
                 ),
               ),
 
-              // Overview Section
+              // Overview Card
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Nội dung phim',
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        movie.des.isNotEmpty ? movie.des : 'Đang cập nhật nội dung cho bộ phim này...',
-                        style: const TextStyle(
-                          color: CinemaColors.textSecondary,
-                          fontSize: 14,
-                          height: 1.5,
+                  child: Container(
+                    padding: CinemaSpacing.cardPadding,
+                    decoration: BoxDecoration(
+                      color: CinemaColors.surface,
+                      borderRadius: CinemaRadius.lgAll,
+                      border: Border.all(color: CinemaColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Nội dung phim',
+                          style: CinemaTypography.condensed(
+                            color: CinemaColors.textPrimary,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      // Director & Cast
-                      if (movie.director.isNotEmpty) ...[
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Đạo diễn: ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
-                            Expanded(child: Text(movie.director, style: const TextStyle(color: CinemaColors.textSecondary, fontSize: 13))),
-                          ],
+                        const SizedBox(height: 8),
+                        Text(
+                          movie.des.isNotEmpty
+                              ? movie.des
+                              : 'Đang cập nhật nội dung cho bộ phim này...',
+                          style: CinemaTypography.condensed(
+                            color: CinemaColors.textSecondary,
+                            fontSize: 14,
+                            height: 1.5,
+                          ),
                         ),
-                        const SizedBox(height: 6),
+                        if (movie.director.isNotEmpty ||
+                            movie.cast.isNotEmpty ||
+                            movie.startDate.isNotEmpty) ...[
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Divider(),
+                          ),
+                          if (movie.director.isNotEmpty)
+                            _buildMetaRow('Đạo diễn', movie.director),
+                          if (movie.cast.isNotEmpty)
+                            _buildMetaRow('Diễn viên', movie.cast),
+                          if (movie.startDate.isNotEmpty)
+                            _buildMetaRow('Khởi chiếu', movie.startDate),
+                        ],
                       ],
-                      if (movie.cast.isNotEmpty) ...[
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Diễn viên: ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
-                            Expanded(child: Text(movie.cast, style: const TextStyle(color: CinemaColors.textSecondary, fontSize: 13))),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                      ],
-                      if (movie.startDate.isNotEmpty) ...[
-                        Row(
-                          children: [
-                            const Text('Khởi chiếu: ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
-                            Text(movie.startDate, style: const TextStyle(color: CinemaColors.textSecondary, fontSize: 13)),
-                          ],
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -394,16 +438,19 @@ class MovieDetailScreen extends ConsumerWidget {
               // Showtime Section Header
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Lịch chiếu & Suất chiếu',
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: CinemaTypography.condensed(
+                          color: CinemaColors.textPrimary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: 12),
-                      // 7-day horizontal date selector
                       SliverDateSelector(
                         availableDates: state.availableDates,
                         selectedDate: state.selectedDate,
@@ -428,7 +475,7 @@ class MovieDetailScreen extends ConsumerWidget {
               if (state.ratings.isNotEmpty) ...[
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -437,15 +484,25 @@ class MovieDetailScreen extends ConsumerWidget {
                           children: [
                             Text(
                               'Đánh giá từ khán giả (${state.ratings.length})',
-                              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                              style: CinemaTypography.condensed(
+                                color: CinemaColors.textPrimary,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                             TextButton(
                               onPressed: () => _showRatingDialog(context, ref),
-                              child: const Text('Viết đánh giá', style: TextStyle(color: CinemaColors.secondary)),
+                              child: Text(
+                                'Viết đánh giá',
+                                style: CinemaTypography.condensed(
+                                  color: CinemaColors.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 8),
                         ...state.ratings.map((r) => _buildReviewItem(r)),
                       ],
                     ),
@@ -453,7 +510,7 @@ class MovieDetailScreen extends ConsumerWidget {
                 ),
               ] else ...[
                 const SliverToBoxAdapter(
-                  child: SizedBox(height: 100),
+                  child: SizedBox(height: 110),
                 ),
               ],
             ],
@@ -465,53 +522,92 @@ class MovieDetailScreen extends ConsumerWidget {
             left: 0,
             right: 0,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
               decoration: BoxDecoration(
                 color: CinemaColors.surface,
-                border: Border(top: BorderSide(color: CinemaColors.border.withOpacity(0.8))),
+                border: const Border(top: BorderSide(color: CinemaColors.border)),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: const Offset(0, -3)),
+                  BoxShadow(
+                    color: CinemaColors.navyDark.withValues(alpha: 0.08),
+                    blurRadius: 12,
+                    offset: const Offset(0, -4),
+                  ),
                 ],
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          state.selectedShowtime != null
-                              ? 'Suất: ${state.selectedShowtime!.formattedStartTime}'
-                              : 'Chưa chọn suất',
-                          style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
-                        ),
-                        Text(
-                          state.selectedShowtime?.auditorium?.name ?? 'Vui lòng chọn suất chiếu',
-                          style: const TextStyle(color: CinemaColors.textMuted, fontSize: 12),
-                        ),
-                      ],
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            state.selectedShowtime != null
+                                ? 'Suất: ${state.selectedShowtime!.formattedStartTime}'
+                                : 'Chưa chọn suất chiếu',
+                            style: CinemaTypography.condensed(
+                              color: CinemaColors.textPrimary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            state.selectedShowtime?.auditorium?.name ??
+                                'Chọn ngày và giờ chiếu phía trên',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: CinemaTypography.condensed(
+                              color: CinemaColors.textMuted,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  ElevatedButton(
-                    onPressed: state.selectedShowtime != null
-                        ? () {
-                            context.push('/seat-selection/${state.selectedShowtime!.id}');
-                          }
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: CinemaColors.primary,
-                      disabledBackgroundColor: CinemaColors.surfaceElevated,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    const SizedBox(width: 14),
+                    CinemaButton(
+                      text: 'ĐẶT VÉ NGAY',
+                      isFullWidth: false,
+                      onPressed: state.selectedShowtime != null
+                          ? () => context.push('/seat-selection/${state.selectedShowtime!.id}')
+                          : null,
                     ),
-                    child: const Text(
-                      'ĐẶT VÉ NGAY',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMetaRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 82,
+            child: Text(
+              label,
+              style: CinemaTypography.condensed(
+                color: CinemaColors.textMuted,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: CinemaTypography.condensed(
+                color: CinemaColors.textPrimary,
+                fontSize: 13,
               ),
             ),
           ),
@@ -525,7 +621,7 @@ class MovieDetailScreen extends ConsumerWidget {
       return const Padding(
         padding: EdgeInsets.all(24),
         child: Center(
-          child: CircularProgressIndicator(color: CinemaColors.primary, strokeWidth: 2),
+          child: CircularProgressIndicator(color: CinemaColors.primary, strokeWidth: 2.5),
         ),
       );
     }
@@ -535,19 +631,26 @@ class MovieDetailScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: CinemaColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: CinemaRadius.mdAll,
           border: Border.all(color: CinemaColors.border),
         ),
-        child: const Center(
-          child: Text(
-            'Không có suất chiếu nào trong ngày đã chọn.',
-            style: TextStyle(color: CinemaColors.textMuted, fontSize: 13),
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.event_busy_outlined, color: CinemaColors.navyLight, size: 20),
+            const SizedBox(width: 10),
+            Text(
+              'Không có suất chiếu nào trong ngày đã chọn.',
+              style: CinemaTypography.condensed(
+                color: CinemaColors.textMuted,
+                fontSize: 14,
+              ),
+            ),
+          ],
         ),
       );
     }
 
-    // Group showtimes by auditorium
     final grouped = <String, List<ShowtimeModel>>{};
     for (var st in state.showtimes) {
       final audName = st.auditorium?.name ?? 'Phòng chiếu chuẩn';
@@ -561,7 +664,7 @@ class MovieDetailScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: CinemaColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: CinemaRadius.mdAll,
             border: Border.all(color: CinemaColors.border),
           ),
           child: Column(
@@ -569,20 +672,32 @@ class MovieDetailScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.meeting_room_outlined, color: CinemaColors.secondary, size: 18),
+                  const Icon(Icons.meeting_room_outlined,
+                      color: CinemaColors.primary, size: 18),
                   const SizedBox(width: 8),
                   Text(
                     entry.key,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                    style: CinemaTypography.condensed(
+                      color: CinemaColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
                   ),
                   const Spacer(),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: CinemaColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(4),
+                      color: CinemaColors.navyFaint,
+                      borderRadius: BorderRadius.circular(5),
                     ),
-                    child: const Text('2D Digital', style: TextStyle(color: CinemaColors.textMuted, fontSize: 10)),
+                    child: Text(
+                      '2D Digital',
+                      style: CinemaTypography.condensed(
+                        color: CinemaColors.navyMid,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -596,21 +711,23 @@ class MovieDetailScreen extends ConsumerWidget {
                     onTap: () {
                       ref.read(movieDetailProvider(movieId).notifier).selectShowtime(st);
                     },
-                    child: Container(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       decoration: BoxDecoration(
                         color: isSelected ? CinemaColors.primary : CinemaColors.surfaceElevated,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: CinemaRadius.smAll,
                         border: Border.all(
                           color: isSelected ? CinemaColors.primary : CinemaColors.border,
+                          width: isSelected ? 1.5 : 1,
                         ),
                       ),
                       child: Text(
                         st.formattedStartTime,
-                        style: TextStyle(
-                          color: Colors.white,
+                        style: CinemaTypography.condensed(
+                          color: isSelected ? Colors.white : CinemaColors.textPrimary,
                           fontSize: 14,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
                         ),
                       ),
                     ),
@@ -627,11 +744,11 @@ class MovieDetailScreen extends ConsumerWidget {
   Widget _buildReviewItem(dynamic r) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: CinemaColors.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: CinemaColors.border.withOpacity(0.5)),
+        borderRadius: CinemaRadius.mdAll,
+        border: Border.all(color: CinemaColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -639,18 +756,47 @@ class MovieDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(r.userName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-              Row(
-                children: [
-                  const Icon(Icons.star, color: CinemaColors.secondary, size: 14),
-                  const SizedBox(width: 4),
-                  Text(r.score.toStringAsFixed(1), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-                ],
+              Text(
+                r.userName,
+                style: CinemaTypography.condensed(
+                  color: CinemaColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: CinemaColors.warningPale,
+                  borderRadius: CinemaRadius.pillAll,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.star_rounded, color: CinemaColors.warning, size: 14),
+                    const SizedBox(width: 3),
+                    Text(
+                      r.score.toStringAsFixed(1),
+                      style: CinemaTypography.condensed(
+                        color: CinemaColors.navyDark,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(r.comment, style: const TextStyle(color: CinemaColors.textSecondary, fontSize: 13)),
+          Text(
+            r.comment,
+            style: CinemaTypography.condensed(
+              color: CinemaColors.textSecondary,
+              fontSize: 13,
+              height: 1.4,
+            ),
+          ),
         ],
       ),
     );
@@ -672,7 +818,7 @@ class SliverDateSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 70,
+      height: 72,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: availableDates.length,
@@ -687,10 +833,10 @@ class SliverDateSelector extends StatelessWidget {
             onTap: () => onDateSelected(date),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              width: 58,
+              width: 60,
               decoration: BoxDecoration(
                 color: isSelected ? CinemaColors.primary : CinemaColors.surface,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: CinemaRadius.mdAll,
                 border: Border.all(
                   color: isSelected ? CinemaColors.primary : CinemaColors.border,
                 ),
@@ -700,19 +846,19 @@ class SliverDateSelector extends StatelessWidget {
                 children: [
                   Text(
                     Formatters.formatShortDayOfWeek(date),
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : CinemaColors.textMuted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+                    style: CinemaTypography.condensed(
+                      color: isSelected ? Colors.white.withValues(alpha: 0.9) : CinemaColors.textMuted,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${date.day}',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                    style: CinemaTypography.condensed(
+                      color: isSelected ? Colors.white : CinemaColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
