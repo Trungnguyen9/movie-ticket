@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/colors.dart';
+import '../../../core/theme/spacing.dart';
+import '../../../core/theme/typography.dart';
 import '../../../core/widgets/cinema_bottom_bar.dart';
 import '../../../core/widgets/cinema_card.dart';
 import '../../../core/widgets/state_views.dart';
@@ -76,205 +78,267 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           if (index == 2) context.go('/profile');
         },
       ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: CinemaColors.primary,
-          backgroundColor: CinemaColors.surface,
-          onRefresh: () => ref.read(homeStateProvider.notifier).loadInitialData(),
-          child: CustomScrollView(
-            slivers: [
-              // Brand App Bar
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: CinemaColors.primary,
-                              borderRadius: BorderRadius.circular(8),
+      body: RefreshIndicator(
+        color: CinemaColors.primary,
+        backgroundColor: CinemaColors.surface,
+        onRefresh: () => ref.read(homeStateProvider.notifier).loadInitialData(),
+        child: CustomScrollView(
+          slivers: [
+            // Navy Dark Brand Header + Search Bar
+            SliverToBoxAdapter(
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: CinemaColors.navyDark,
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(24),
+                    bottomRight: Radius.circular(24),
+                  ),
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: CinemaColors.primary,
+                                    borderRadius: CinemaRadius.smAll,
+                                  ),
+                                  child: const Icon(
+                                    Icons.movie_filter_rounded,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'CINEMA TICKET',
+                                      style: CinemaTypography.condensed(
+                                        color: Colors.white,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 1.0,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Đặt vé nhanh • Trải nghiệm rạp chuẩn',
+                                      style: CinemaTypography.condensed(
+                                        color: CinemaColors.navyPale,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w300,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
-                            child: const Icon(Icons.movie, color: Colors.white, size: 20),
-                          ),
-                          const SizedBox(width: 10),
-                          const Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'CINEMA TICKET',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.2,
-                                ),
+                            IconButton(
+                              tooltip: 'Vé của tôi',
+                              style: IconButton.styleFrom(
+                                backgroundColor: CinemaColors.navyMid,
+                                foregroundColor: Colors.white,
                               ),
-                              Text(
-                                'Khám phá phim rạp đỉnh cao',
-                                style: TextStyle(
-                                  color: CinemaColors.textMuted,
-                                  fontSize: 11,
-                                ),
+                              icon: const Icon(Icons.confirmation_number_outlined, size: 20),
+                              onPressed: () => context.go('/tickets'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Search Bar
+                        Container(
+                          decoration: BoxDecoration(
+                            color: CinemaColors.surface,
+                            borderRadius: CinemaRadius.mdAll,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.12),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
                               ),
                             ],
                           ),
-                        ],
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.confirmation_number_outlined, color: Colors.white),
-                        onPressed: () => context.go('/tickets'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Search Bar
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: CinemaColors.surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: CinemaColors.border),
-                    ),
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: _onSearchChanged,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
-                      decoration: InputDecoration(
-                        hintText: 'Tìm kiếm phim, diễn viên...',
-                        hintStyle: const TextStyle(color: CinemaColors.textMuted, fontSize: 14),
-                        prefixIcon: const Icon(Icons.search, color: CinemaColors.textMuted, size: 22),
-                        suffixIcon: _searchController.text.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.clear, color: CinemaColors.textMuted, size: 18),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  ref.read(homeStateProvider.notifier).search('');
-                                },
-                              )
-                            : null,
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Carousel Banner (shown when not searching)
-              if (_searchController.text.isEmpty && state.movies.isNotEmpty) ...[
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                    child: _buildBannerCarousel(state.movies),
-                  ),
-                ),
-              ],
-
-              // Category Filter Chips
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-                  child: _buildCategoryList(state),
-                ),
-              ),
-
-              // Section Header
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        _searchController.text.isNotEmpty
-                            ? 'Kết quả tìm kiếm (${state.movies.length})'
-                            : (state.selectedCategoryId == null
-                                ? 'Phim Đang Chiếu'
-                                : 'Danh Mục Đã Chọn'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (state.selectedCategoryId != null || _searchController.text.isNotEmpty)
-                        GestureDetector(
-                          onTap: () {
-                            _searchController.clear();
-                            ref.read(homeStateProvider.notifier).selectCategory(null);
-                          },
-                          child: const Text(
-                            'Xem tất cả',
-                            style: TextStyle(
-                              color: CinemaColors.primary,
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
+                          child: TextField(
+                            controller: _searchController,
+                            onChanged: _onSearchChanged,
+                            style: CinemaTypography.condensed(
+                              color: CinemaColors.textPrimary,
+                              fontSize: 15,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Tìm kiếm phim, thể loại, diễn viên...',
+                              hintStyle: CinemaTypography.condensed(
+                                color: CinemaColors.textMuted,
+                                fontSize: 14,
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.search,
+                                color: CinemaColors.navyLight,
+                                size: 22,
+                              ),
+                              suffixIcon: _searchController.text.isNotEmpty
+                                  ? IconButton(
+                                      icon: const Icon(
+                                        Icons.clear,
+                                        color: CinemaColors.navyLight,
+                                        size: 18,
+                                      ),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        ref.read(homeStateProvider.notifier).search('');
+                                      },
+                                    )
+                                  : null,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 14,
+                              ),
                             ),
                           ),
                         ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
+            ),
 
-              // Main Grid / States
-              if (state.isLoading)
-                const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: CinemaLoadingView(message: 'Đang tải danh sách phim...'),
-                )
-              else if (state.error != null)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: CinemaErrorView(
-                    message: state.error!,
-                    onRetry: () => ref.read(homeStateProvider.notifier).loadInitialData(),
-                  ),
-                )
-              else if (state.movies.isEmpty)
-                const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: CinemaEmptyView(
-                    message: 'Không tìm thấy phim nào phù hợp.',
-                    icon: Icons.movie_outlined,
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                  sliver: SliverGrid(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      childAspectRatio: 0.62,
-                      crossAxisSpacing: 14,
-                      mainAxisSpacing: 16,
+            // Carousel Banner (shown when not searching)
+            if (_searchController.text.isEmpty && state.movies.isNotEmpty) ...[
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                  child: _buildBannerCarousel(state.movies),
+                ),
+              ),
+            ],
+
+            // Category Filter Chips
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                child: _buildCategoryList(state),
+              ),
+            ),
+
+            // Section Header
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 4,
+                          height: 18,
+                          decoration: BoxDecoration(
+                            color: CinemaColors.primary,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _searchController.text.isNotEmpty
+                              ? 'Kết quả tìm kiếm (${state.movies.length})'
+                              : (state.selectedCategoryId == null
+                                  ? 'Phim Đang Chiếu'
+                                  : 'Theo Thể Loại'),
+                          style: CinemaTypography.condensed(
+                            color: CinemaColors.textPrimary,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final movie = state.movies[index];
-                        return CinemaMovieCard(
-                          movie: movie,
-                          onTap: () {
-                            if (movie.id != null) {
-                              context.push('/movie/${movie.id}');
-                            }
-                          },
-                        );
-                      },
-                      childCount: state.movies.length,
-                    ),
+                    if (state.selectedCategoryId != null || _searchController.text.isNotEmpty)
+                      TextButton(
+                        onPressed: () {
+                          _searchController.clear();
+                          ref.read(homeStateProvider.notifier).selectCategory(null);
+                        },
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          'Xem tất cả',
+                          style: CinemaTypography.condensed(
+                            color: CinemaColors.primary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Main Grid / States
+            if (state.isLoading)
+              const SliverToBoxAdapter(
+                child: CinemaMovieGridSkeleton(),
+              )
+            else if (state.error != null)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: CinemaErrorView(
+                  message: state.error!,
+                  onRetry: () => ref.read(homeStateProvider.notifier).loadInitialData(),
+                ),
+              )
+            else if (state.movies.isEmpty)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: CinemaEmptyView(
+                  message: 'Không tìm thấy phim nào phù hợp.',
+                  icon: Icons.movie_outlined,
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.60,
+                    crossAxisSpacing: 14,
+                    mainAxisSpacing: 16,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final movie = state.movies[index];
+                      return CinemaMovieCard(
+                        movie: movie,
+                        onTap: () {
+                          if (movie.id != null) {
+                            context.push('/movie/${movie.id}');
+                          }
+                        },
+                      );
+                    },
+                    childCount: state.movies.length,
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
@@ -286,7 +350,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Column(
       children: [
         SizedBox(
-          height: 190,
+          height: 196,
           child: PageView.builder(
             controller: _pageController,
             itemCount: bannerMovies.length,
@@ -306,8 +370,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 2),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: CinemaColors.border),
+                    borderRadius: CinemaRadius.lgAll,
+                    boxShadow: [
+                      BoxShadow(
+                        color: CinemaColors.navyDark.withValues(alpha: 0.14),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Stack(
@@ -316,18 +386,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       CachedNetworkImage(
                         imageUrl: movie.poster,
                         fit: BoxFit.cover,
-                        placeholder: (_, __) => Container(color: CinemaColors.surface),
+                        placeholder: (_, __) => Container(color: CinemaColors.navyDark),
+                        errorWidget: (_, __, ___) => Container(
+                          color: CinemaColors.navyDark,
+                          child: const Icon(Icons.movie_outlined, color: Colors.white54, size: 40),
+                        ),
                       ),
-                      // Gradient overlay
+                      // Navy gradient overlay for crisp text contrast
                       Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
+                            stops: const [0.0, 0.55, 1.0],
                             colors: [
-                              Colors.black.withOpacity(0.9),
+                              CinemaColors.navyDark.withValues(alpha: 0.94),
+                              CinemaColors.navyDark.withValues(alpha: 0.45),
                               Colors.transparent,
                             ],
+                          ),
+                        ),
+                      ),
+                      // Featured pill top-left
+                      Positioned(
+                        top: 12,
+                        left: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: CinemaColors.primary,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            'NỔI BẬT',
+                            style: CinemaTypography.condensed(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.8,
+                            ),
                           ),
                         ),
                       ),
@@ -349,30 +446,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     movie.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: CinemaTypography.condensed(
                                       color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Row(
                                     children: [
-                                      const Icon(Icons.star, color: CinemaColors.secondary, size: 14),
+                                      const Icon(
+                                        Icons.star_rounded,
+                                        color: CinemaColors.warning,
+                                        size: 15,
+                                      ),
                                       const SizedBox(width: 4),
                                       Text(
                                         (movie.avg > 0 ? movie.avg : 8.5).toStringAsFixed(1),
-                                        style: const TextStyle(
+                                        style: CinemaTypography.condensed(
                                           color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
+                                      const SizedBox(width: 10),
                                       Text(
                                         '${movie.duration} phút',
-                                        style: const TextStyle(
-                                          color: CinemaColors.textSecondary,
+                                        style: CinemaTypography.condensed(
+                                          color: CinemaColors.navyPale,
                                           fontSize: 12,
                                         ),
                                       ),
@@ -381,18 +482,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 10),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               decoration: BoxDecoration(
                                 color: CinemaColors.primary,
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: CinemaRadius.smAll,
                               ),
-                              child: const Text(
-                                'XEM NGAY',
-                                style: TextStyle(
+                              child: Text(
+                                'ĐẶT VÉ',
+                                style: CinemaTypography.condensed(
                                   color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
                                 ),
                               ),
                             ),
@@ -413,13 +516,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: List.generate(bannerMovies.length, (index) {
             final isSelected = _currentBannerPage == index;
             return AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
+              duration: const Duration(milliseconds: 250),
               margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: isSelected ? 20 : 6,
+              width: isSelected ? 22 : 7,
               height: 6,
               decoration: BoxDecoration(
-                color: isSelected ? CinemaColors.primary : CinemaColors.border,
-                borderRadius: BorderRadius.circular(3),
+                color: isSelected ? CinemaColors.primary : CinemaColors.navyPale,
+                borderRadius: CinemaRadius.pillAll,
               ),
             );
           }),
@@ -469,21 +572,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isSelected ? CinemaColors.primary : CinemaColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: CinemaRadius.pillAll,
           border: Border.all(
             color: isSelected ? CinemaColors.primary : CinemaColors.border,
           ),
         ),
         child: Text(
           label,
-          style: TextStyle(
+          style: CinemaTypography.condensed(
             color: isSelected ? Colors.white : CinemaColors.textSecondary,
             fontSize: 13,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
           ),
         ),
       ),
     );
   }
 }
-

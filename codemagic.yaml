@@ -1,0 +1,25 @@
+
+workflows:
+  ios-simulator:
+    name: Movie Ticket - iOS Simulator
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      flutter: 3.47.1
+      xcode: latest
+      cocoapods: default
+
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+
+      - name: Install CocoaPods dependencies
+        script: find . -name "Podfile" -execdir pod install \;
+
+      - name: Build iOS Simulator
+        script: flutter build ios --debug --simulator
+
+    artifacts:
+      - build/ios/iphonesimulator/*.app
+      - /tmp/xcodebuild_logs/*.log

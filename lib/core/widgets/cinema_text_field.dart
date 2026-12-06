@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/colors.dart';
+import '../theme/typography.dart';
 
 class CinemaTextField extends StatefulWidget {
   final TextEditingController controller;
@@ -37,10 +38,10 @@ class _CinemaTextFieldState extends State<CinemaTextField> {
       children: [
         Text(
           widget.label,
-          style: const TextStyle(
-            color: CinemaColors.textSecondary,
+          style: CinemaTypography.condensed(
+            color: CinemaColors.textPrimary,
             fontSize: 13,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 6),
@@ -48,19 +49,22 @@ class _CinemaTextFieldState extends State<CinemaTextField> {
           controller: widget.controller,
           obscureText: widget.isPassword ? _obscureText : false,
           keyboardType: widget.keyboardType,
-          style: const TextStyle(color: CinemaColors.textPrimary, fontSize: 15),
+          style: CinemaTypography.condensed(
+            color: CinemaColors.textPrimary,
+            fontSize: 15,
+          ),
           validator: widget.validator,
           onChanged: widget.onChanged,
           decoration: InputDecoration(
             hintText: widget.hint,
             prefixIcon: widget.prefixIcon != null
-                ? Icon(widget.prefixIcon, color: CinemaColors.textMuted, size: 20)
+                ? Icon(widget.prefixIcon, color: CinemaColors.navyLight, size: 20)
                 : null,
             suffixIcon: widget.isPassword
                 ? IconButton(
                     icon: Icon(
-                      _obscureText ? Icons.visibility_off : Icons.visibility,
-                      color: CinemaColors.textMuted,
+                      _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      color: CinemaColors.navyLight,
                       size: 20,
                     ),
                     onPressed: () {
@@ -76,4 +80,3 @@ class _CinemaTextFieldState extends State<CinemaTextField> {
     );
   }
 }
-

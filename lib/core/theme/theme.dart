@@ -1,48 +1,66 @@
 import 'package:flutter/material.dart';
 import 'colors.dart';
+import 'spacing.dart';
 import 'typography.dart';
 
 class CinemaTheme {
   CinemaTheme._();
 
-  static ThemeData get darkTheme {
+  static ThemeData get lightTheme {
+    final textTheme = CinemaTypography.textTheme;
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
+      fontFamily: CinemaTypography.fontFamily,
       scaffoldBackgroundColor: CinemaColors.background,
       primaryColor: CinemaColors.primary,
-      colorScheme: const ColorScheme.dark(
+      colorScheme: const ColorScheme.light(
         primary: CinemaColors.primary,
         onPrimary: Colors.white,
-        secondary: CinemaColors.secondary,
-        onSecondary: Colors.black,
+        primaryContainer: CinemaColors.primaryPale,
+        onPrimaryContainer: CinemaColors.primaryDark,
+        secondary: CinemaColors.navyDark,
+        onSecondary: Colors.white,
+        secondaryContainer: CinemaColors.navyFaint,
+        onSecondaryContainer: CinemaColors.navyDark,
         surface: CinemaColors.surface,
         onSurface: CinemaColors.textPrimary,
         error: CinemaColors.error,
         onError: Colors.white,
+        outline: CinemaColors.border,
       ),
-      textTheme: CinemaTypography.textTheme,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: CinemaColors.background,
+      textTheme: textTheme,
+      appBarTheme: AppBarTheme(
+        backgroundColor: CinemaColors.navyDark,
+        foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: TextStyle(
+        titleTextStyle: CinemaTypography.condensed(
           fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: CinemaColors.textPrimary,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+          letterSpacing: 0.3,
         ),
-        iconTheme: IconThemeData(color: CinemaColors.textPrimary),
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: CinemaColors.surface,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(
+          borderRadius: CinemaRadius.lgAll,
+          side: const BorderSide(color: CinemaColors.border),
+        ),
         margin: EdgeInsets.zero,
+      ),
+      dividerTheme: const DividerThemeData(
+        color: CinemaColors.border,
+        thickness: 1,
+        space: 1,
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: CinemaColors.surface,
         selectedItemColor: CinemaColors.primary,
-        unselectedItemColor: CinemaColors.textMuted,
+        unselectedItemColor: CinemaColors.navyLight,
         type: BottomNavigationBarType.fixed,
         elevation: 8,
       ),
@@ -50,34 +68,64 @@ class CinemaTheme {
         filled: true,
         fillColor: CinemaColors.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        hintStyle: const TextStyle(color: CinemaColors.textMuted, fontSize: 14),
+        hintStyle: CinemaTypography.condensed(
+          color: CinemaColors.textMuted,
+          fontSize: 14,
+        ),
+        errorStyle: CinemaTypography.condensed(
+          color: CinemaColors.error,
+          fontSize: 12,
+        ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: CinemaRadius.mdAll,
           borderSide: const BorderSide(color: CinemaColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: CinemaRadius.mdAll,
           borderSide: const BorderSide(color: CinemaColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: CinemaRadius.mdAll,
           borderSide: const BorderSide(color: CinemaColors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: CinemaColors.error),
+          borderRadius: CinemaRadius.mdAll,
+          borderSide: const BorderSide(color: CinemaColors.error, width: 1.2),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: CinemaRadius.mdAll,
+          borderSide: const BorderSide(color: CinemaColors.error, width: 1.5),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: CinemaColors.primary,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          disabledBackgroundColor: CinemaColors.disabled,
+          disabledForegroundColor: CinemaColors.disabledText,
+          shape: RoundedRectangleBorder(borderRadius: CinemaRadius.mdAll),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-          elevation: 2,
+          textStyle: CinemaTypography.condensed(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+            letterSpacing: 0.4,
+          ),
+          elevation: 0,
         ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: CinemaColors.navyDark,
+        contentTextStyle: CinemaTypography.condensed(
+          color: Colors.white,
+          fontSize: 14,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: CinemaRadius.mdAll),
       ),
     );
   }
+
+  /// Retained for test compatibility; points to the unified theme.
+  static ThemeData get darkTheme => lightTheme;
 }

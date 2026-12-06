@@ -2,6 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../data/models/movie_model.dart';
 import '../theme/colors.dart';
+import '../theme/spacing.dart';
+import '../theme/typography.dart';
 
 class CinemaMovieCard extends StatelessWidget {
   final MovieModel movie;
@@ -15,158 +17,174 @@ class CinemaMovieCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: CinemaColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: CinemaColors.border),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Movie Poster with 2:3 ratio
-            AspectRatio(
-              aspectRatio: 2 / 3,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CachedNetworkImage(
-                    imageUrl: movie.poster,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
-                      color: CinemaColors.surfaceElevated,
-                      child: const Center(
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: CinemaColors.primary,
+    return Material(
+      color: CinemaColors.surface,
+      borderRadius: CinemaRadius.lgAll,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: CinemaRadius.lgAll,
+            border: Border.all(color: CinemaColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: CinemaColors.navyDark.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Movie Poster
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CachedNetworkImage(
+                      imageUrl: movie.poster,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Container(
+                        color: CinemaColors.navyFaint,
+                        child: const Center(
+                          child: Icon(
+                            Icons.movie_outlined,
+                            color: CinemaColors.navyLight,
+                            size: 32,
+                          ),
+                        ),
+                      ),
+                      errorWidget: (context, url, error) => Container(
+                        color: CinemaColors.navyFaint,
+                        child: const Icon(
+                          Icons.movie_outlined,
+                          color: CinemaColors.navyLight,
+                          size: 36,
                         ),
                       ),
                     ),
-                    errorWidget: (context, url, error) => Container(
-                      color: CinemaColors.surfaceElevated,
-                      child: const Icon(
-                        Icons.movie,
-                        color: CinemaColors.textMuted,
-                        size: 40,
-                      ),
-                    ),
-                  ),
 
-                  // Rating Badge
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.75),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.star, color: CinemaColors.secondary, size: 13),
-                          const SizedBox(width: 3),
-                          Text(
-                            (movie.avg > 0 ? movie.avg : 8.5).toStringAsFixed(1),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
+                    // Rating Badge
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: CinemaColors.navyDark.withValues(alpha: 0.88),
+                          borderRadius: CinemaRadius.smAll,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.star_rounded,
+                              color: CinemaColors.warning,
+                              size: 14,
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // Bottom Gradient
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    height: 40,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [
-                            CinemaColors.surface,
-                            CinemaColors.surface.withOpacity(0.0),
+                            const SizedBox(width: 3),
+                            Text(
+                              (movie.avg > 0 ? movie.avg : 8.5).toStringAsFixed(1),
+                              style: CinemaTypography.condensed(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
 
-            // Movie Info
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    movie.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: CinemaColors.textPrimary,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      if (movie.category != null) ...[
-                        Text(
-                          movie.category!.name,
-                          style: const TextStyle(
-                            color: CinemaColors.textSecondary,
-                            fontSize: 11,
-                          ),
+                    // Duration Pill
+                    Positioned(
+                      bottom: 8,
+                      left: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: CinemaColors.navyDark.withValues(alpha: 0.82),
+                          borderRadius: CinemaRadius.xs == 4
+                              ? BorderRadius.circular(6)
+                              : CinemaRadius.smAll,
                         ),
-                        const SizedBox(width: 6),
-                        Container(
-                          width: 3,
-                          height: 3,
-                          decoration: const BoxDecoration(
-                            color: CinemaColors.textMuted,
-                            shape: BoxShape.circle,
+                        child: Text(
+                          '${movie.duration} phút',
+                          style: CinemaTypography.condensed(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                      ],
-                      Text(
-                        '${movie.duration}p',
-                        style: const TextStyle(
-                          color: CinemaColors.textMuted,
-                          fontSize: 11,
                         ),
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+
+              // Movie Info
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 11),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      movie.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: CinemaTypography.condensed(
+                        color: CinemaColors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        if (movie.category != null) ...[
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: CinemaColors.primaryPale,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                movie.category!.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: CinemaTypography.condensed(
+                                  color: CinemaColors.primary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ] else
+                          Text(
+                            'Đang chiếu',
+                            style: CinemaTypography.condensed(
+                              color: CinemaColors.textMuted,
+                              fontSize: 11,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
