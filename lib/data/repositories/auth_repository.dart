@@ -8,13 +8,16 @@ class AuthRepository {
   AuthRepository(this._remoteDataSource, this._storageService);
 
   Future<String> login(String email, String password) async {
-    final token = await _remoteDataSource.login(email, password);
-    await _storageService.saveToken(token);
+    final result = await _remoteDataSource.login(email, password);
+    await _storageService.saveToken(result.token);
+    await _storageService.saveUserId(result.userId);
+    await _storageService.saveUserRole(result.role);
     await _storageService.saveUserEmail(email);
-    return token;
+    return result.token;
   }
 
-  Future<String> signup(String name, String email, String password, String phone) async {
+  Future<String> signup(
+      String name, String email, String password, String phone) async {
     return await _remoteDataSource.signup(name, email, password, phone);
   }
 
@@ -22,7 +25,8 @@ class AuthRepository {
     return await _remoteDataSource.forgotPassword(email);
   }
 
-  Future<String> resetPassword(String email, String otp, String newPassword) async {
+  Future<String> resetPassword(
+      String email, String otp, String newPassword) async {
     return await _remoteDataSource.resetPassword(email, otp, newPassword);
   }
 
@@ -35,4 +39,3 @@ class AuthRepository {
     await _storageService.clearAll();
   }
 }
-

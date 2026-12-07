@@ -7,12 +7,12 @@ class SeatRemoteDataSource {
 
   SeatRemoteDataSource(this._client);
 
-  Future<List<SeatModel>> getSeats(int auditoriumId, int showtimeId) async {
+  Future<List<SeatModel>> getSeats(int showtimeId, int userId) async {
     final response = await _client.dio.get(
       ApiConstants.seats,
       queryParameters: {
-        'auditoriumId': auditoriumId,
         'showtimeId': showtimeId,
+        'userId': userId,
       },
     );
 
@@ -24,13 +24,14 @@ class SeatRemoteDataSource {
     return [];
   }
 
-  Future<bool> holdSeat(int showtimeId, List<int> seatIds) async {
+  Future<bool> holdSeat(int showtimeId, int seatId, int userId) async {
     try {
       final response = await _client.dio.post(
         ApiConstants.holdSeat,
         data: {
+          'seatId': seatId,
+          'userId': userId,
           'showtimeId': showtimeId,
-          'seatIds': seatIds,
         },
       );
       return response.statusCode == 200;
@@ -39,13 +40,14 @@ class SeatRemoteDataSource {
     }
   }
 
-  Future<bool> cancelHoldSeat(int showtimeId, List<int> seatIds) async {
+  Future<bool> cancelHoldSeat(int showtimeId, int seatId, int userId) async {
     try {
       final response = await _client.dio.post(
         ApiConstants.cancelHoldSeat,
         data: {
+          'seatId': seatId,
+          'userId': userId,
           'showtimeId': showtimeId,
-          'seatIds': seatIds,
         },
       );
       return response.statusCode == 200;
@@ -54,4 +56,3 @@ class SeatRemoteDataSource {
     }
   }
 }
-

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movie_ticket_flutter/data/models/movie_model.dart';
 import 'package:movie_ticket_flutter/data/models/showtime_model.dart';
 import 'package:movie_ticket_flutter/data/models/seat_model.dart';
+import 'package:movie_ticket_flutter/data/models/ticket_model.dart';
 
 void main() {
   group('Model Deserialization Tests', () {
@@ -71,6 +72,46 @@ void main() {
       expect(seat.seatCode, 'E7');
       expect(seat.isAvailable, true);
       expect(seat.isVip, true);
+    });
+
+    test('TicketModel parses Backend TicketDTO JSON correctly', () {
+      final json = {
+        'movieName': 'Dune: Part Two',
+        'audName': 'Rạp 1 - IMAX',
+        'ticketId': 42,
+        'payTime': '2026-12-07T20:00:00',
+        'total': 180000.0,
+        'qr': 'https://res.cloudinary.com/demo/image/upload/qr.png',
+        'seat': [
+          {'row': 'E', 'col': 7},
+          {'row': 'E', 'col': 8},
+        ]
+      };
+
+      final ticket = TicketModel.fromJson(json);
+      expect(ticket.id, 42);
+      expect(ticket.movieTitle, 'Dune: Part Two');
+      expect(ticket.auditoriumName, 'Rạp 1 - IMAX');
+      expect(ticket.totalPrice, 180000.0);
+      expect(ticket.qrCodeUrl, 'https://res.cloudinary.com/demo/image/upload/qr.png');
+      expect(ticket.seatNumbers, ['E7', 'E8']);
+    });
+
+    test('RatingModel parses Backend RatingResponseDTO JSON correctly', () {
+      final json = {
+        'userId': 5,
+        'username': 'Nguyen Van A',
+        'score': 5,
+        'comment': 'Phim rất hay!',
+        'ratedAt': '2026-12-07T19:30:00'
+      };
+
+      final rating = RatingModel.fromJson(json);
+      expect(rating.id, 5);
+      expect(rating.userName, 'Nguyen Van A');
+      expect(rating.score, 5.0);
+      expect(rating.comment, 'Phim rất hay!');
+      expect(rating.createdAt, '2026-12-07T19:30:00');
     });
   });
 }

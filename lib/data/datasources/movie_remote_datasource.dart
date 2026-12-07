@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import '../../core/constants/api_constants.dart';
 import '../../core/network/dio_client.dart';
 import '../models/category_model.dart';
@@ -19,7 +20,8 @@ class MovieRemoteDataSource {
   }
 
   Future<MovieModel> getMovieDetail(int id) async {
-    final response = await _client.dio.get('${ApiConstants.publicMovieDetail}/$id');
+    final response =
+        await _client.dio.get('${ApiConstants.publicMovieDetail}/$id');
     if (response.statusCode == 200 && response.data != null) {
       return MovieModel.fromJson(response.data as Map<String, dynamic>);
     }
@@ -27,27 +29,41 @@ class MovieRemoteDataSource {
   }
 
   Future<List<MovieModel>> getMoviesByCategory(int categoryId) async {
-    final response =
-        await _client.dio.get('${ApiConstants.moviesByCategory}/$categoryId');
-    if (response.statusCode == 200 && response.data is List) {
-      return (response.data as List)
-          .map((e) => MovieModel.fromJson(e as Map<String, dynamic>))
-          .toList();
+    try {
+      final response =
+          await _client.dio.get('${ApiConstants.moviesByCategory}/$categoryId');
+      if (response.statusCode == 200 && response.data is List) {
+        return (response.data as List)
+            .map((e) => MovieModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+      return [];
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        return [];
+      }
+      rethrow;
     }
-    return [];
   }
 
   Future<List<MovieModel>> searchMovies(String query) async {
-    final response = await _client.dio.get(
-      ApiConstants.searchMovies,
-      queryParameters: {'name': query},
-    );
-    if (response.statusCode == 200 && response.data is List) {
-      return (response.data as List)
-          .map((e) => MovieModel.fromJson(e as Map<String, dynamic>))
-          .toList();
+    try {
+      final response = await _client.dio.get(
+        ApiConstants.searchMovies,
+        queryParameters: {'query': query},
+      );
+      if (response.statusCode == 200 && response.data is List) {
+        return (response.data as List)
+            .map((e) => MovieModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+      return [];
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 400) {
+        return [];
+      }
+      rethrow;
     }
-    return [];
   }
 
   Future<List<CategoryModel>> getCategories() async {
@@ -60,4 +76,3 @@ class MovieRemoteDataSource {
     return [];
   }
 }
-

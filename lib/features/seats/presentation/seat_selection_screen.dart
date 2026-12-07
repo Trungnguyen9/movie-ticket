@@ -65,10 +65,7 @@ class SeatSelectionScreen extends ConsumerWidget {
         backgroundColor: CinemaColors.background,
         appBar: CinemaAppBar(
           title: state.showtime?.auditorium?.name ?? 'Chọn Ghế Ngồi',
-          onBackClick: () async {
-            await ref.read(seatProvider(showtimeId).notifier).releaseHeldSeats();
-            if (context.mounted) Navigator.of(context).maybePop();
-          },
+          onBackClick: () => Navigator.of(context).maybePop(),
         ),
         body: Column(
           children: [

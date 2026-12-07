@@ -6,13 +6,12 @@ class SeatRepository {
 
   SeatRepository(this._remoteDataSource);
 
-  Future<List<SeatModel>> getSeats(int auditoriumId, int showtimeId) =>
-      _remoteDataSource.getSeats(auditoriumId, showtimeId);
+  Future<List<SeatModel>> getSeats(int showtimeId, int userId) =>
+      _remoteDataSource.getSeats(showtimeId, userId);
 
-  Future<bool> holdSeat(int showtimeId, List<int> seatIds) =>
-      _remoteDataSource.holdSeat(showtimeId, seatIds);
+  Future<bool> holdSeat(int showtimeId, int seatId, int userId) =>
+      _remoteDataSource.holdSeat(showtimeId, seatId, userId);
 
-  Future<bool> cancelHoldSeat(int showtimeId, List<int> seatIds) =>
-      _remoteDataSource.cancelHoldSeat(showtimeId, seatIds);
+  Future<bool> cancelHoldSeat(int showtimeId, int seatId, int userId) =>
+      _remoteDataSource.cancelHoldSeat(showtimeId, seatId, userId);
 }
-

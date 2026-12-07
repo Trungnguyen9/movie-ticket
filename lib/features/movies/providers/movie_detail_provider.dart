@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/storage/secure_storage_service.dart';
+import '../../../core/utils/user_session_helper.dart';
 import '../../../data/datasources/showtime_remote_datasource.dart';
 import '../../../data/datasources/ticket_remote_datasource.dart';
 import '../../../data/models/movie_model.dart';
@@ -84,12 +86,14 @@ class MovieDetailNotifier extends StateNotifier<MovieDetailState> {
   final MovieRepository _movieRepo;
   final ShowtimeRepository _showtimeRepo;
   final TicketRepository _ticketRepo;
+  final SecureStorageService _storage;
 
   MovieDetailNotifier(
     this.movieId,
     this._movieRepo,
     this._showtimeRepo,
     this._ticketRepo,
+    this._storage,
   ) : super(MovieDetailState()) {
     loadDetails();
   }
@@ -149,7 +153,13 @@ class MovieDetailNotifier extends StateNotifier<MovieDetailState> {
   Future<bool> submitRating(double score, String comment) async {
     state = state.copyWith(isSubmittingRating: true);
     try {
-      final success = await _ticketRepo.rateMovie(movieId, score, comment);
+      final userId = await resolveUserId(_storage, _ticketRepo);
+      final success = await _ticketRepo.rateMovie(
+        userId,
+        movieId,
+        score.round(),
+        comment,
+      );
       if (success) {
         final ratings = await _ticketRepo.getMovieRatings(movieId);
         state = state.copyWith(
@@ -169,5 +179,7 @@ final movieDetailProvider = StateNotifierProvider.autoDispose
   final movieRepo = ref.watch(movieRepositoryProvider);
   final showtimeRepo = ref.watch(showtimeRepositoryProvider);
   final ticketRepo = ref.watch(ticketRepositoryProvider);
-  return MovieDetailNotifier(movieId, movieRepo, showtimeRepo, ticketRepo);
+  final storage = ref.watch(secureStorageProvider);
+  return MovieDetailNotifier(
+      movieId, movieRepo, showtimeRepo, ticketRepo, storage);
 });

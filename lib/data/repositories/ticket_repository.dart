@@ -11,15 +11,14 @@ class TicketRepository {
   Future<List<TicketModel>> getUserTickets() =>
       _remoteDataSource.getUserTickets();
 
-  Future<TicketModel> getTicketDetail(int id) =>
-      _remoteDataSource.getTicketDetail(id);
+  Future<TicketModel> getTicketDetail(int bookingId) =>
+      _remoteDataSource.getTicketDetail(bookingId);
 
   Future<UserModel> getUserInfo() => _userRemoteDataSource.getUserInfo();
 
-  Future<bool> rateMovie(int movieId, double score, String comment) =>
-      _userRemoteDataSource.rateMovie(movieId, score, comment);
+  Future<bool> rateMovie(int userId, int movieId, int score, String comment) =>
+      _userRemoteDataSource.rateMovie(userId, movieId, score, comment);
 
   Future<List<RatingModel>> getMovieRatings(int movieId) =>
       _userRemoteDataSource.getMovieRatings(movieId);
 }
-

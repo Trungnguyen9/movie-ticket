@@ -75,7 +75,7 @@ class TicketHistoryScreen extends ConsumerWidget {
       borderRadius: CinemaRadius.lgAll,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push('/ticket/${ticket.id}'),
+        onTap: () => context.push('/ticket/${ticket.id}', extra: ticket),
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(

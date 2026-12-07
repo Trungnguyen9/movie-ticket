@@ -7,13 +7,19 @@ class BookingRemoteDataSource {
 
   BookingRemoteDataSource(this._client);
 
-  Future<BookingResponseModel> bookTicket(
-      int showtimeId, List<int> seatIds) async {
+  Future<BookingResponseModel> bookTicket({
+    required int userId,
+    required int showtimeId,
+    required List<int> seatIds,
+    required double total,
+  }) async {
     final response = await _client.dio.post(
       ApiConstants.bookTicket,
       data: {
+        'userId': userId,
         'showtimeId': showtimeId,
-        'seatIds': seatIds,
+        'seatIds': seatIds.map((e) => e.toString()).toList(),
+        'total': total,
       },
     );
 
@@ -33,11 +39,14 @@ class BookingRemoteDataSource {
     return 0;
   }
 
-  Future<bool> cancelBooking(int bookingId) async {
+  Future<bool> cancelBooking(int bookingId, int userId) async {
     try {
       final response = await _client.dio.post(
         ApiConstants.cancelBooking,
-        data: {'bookingId': bookingId},
+        data: {
+          'bookingId': bookingId,
+          'userId': userId,
+        },
       );
       return response.statusCode == 200;
     } catch (_) {
@@ -45,4 +54,3 @@ class BookingRemoteDataSource {
     }
   }
 }
-

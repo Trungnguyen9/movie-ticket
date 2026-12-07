@@ -6,8 +6,8 @@ class ShowtimeRepository {
 
   ShowtimeRepository(this._remoteDataSource);
 
-  Future<List<String>> getShowtimeDates() =>
-      _remoteDataSource.getShowtimeDates();
+  Future<List<String>> getShowtimeDates(int movieId) =>
+      _remoteDataSource.getShowtimeDates(movieId);
 
   Future<List<ShowtimeModel>> getShowtimesByMovieAndDate(
           int movieId, String date) =>
@@ -16,4 +16,3 @@ class ShowtimeRepository {
   Future<ShowtimeModel> getShowtimeDetail(int showtimeId) =>
       _remoteDataSource.getShowtimeDetail(showtimeId);
 }
-
