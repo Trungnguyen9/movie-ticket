@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureStorageService {
   static const _tokenKey = 'jwt_token';
+  static const _userIdKey = 'user_id';
   static const _userEmailKey = 'user_email';
   static const _userRoleKey = 'user_role';
 
@@ -21,6 +22,15 @@ class SecureStorageService {
 
   Future<String?> getToken() async {
     return await _storage.read(key: _tokenKey);
+  }
+
+  Future<void> saveUserId(int userId) async {
+    await _storage.write(key: _userIdKey, value: userId.toString());
+  }
+
+  Future<int?> getUserId() async {
+    final val = await _storage.read(key: _userIdKey);
+    return val != null ? int.tryParse(val) : null;
   }
 
   Future<void> saveUserEmail(String email) async {

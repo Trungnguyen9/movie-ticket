@@ -18,9 +18,9 @@ class TicketRemoteDataSource {
     return [];
   }
 
-  Future<TicketModel> getTicketDetail(int id) async {
+  Future<TicketModel> getTicketDetail(int bookingId) async {
     final response =
-        await _client.dio.get('${ApiConstants.ticketDetail}/$id');
+        await _client.dio.get('${ApiConstants.ticketDetail}/$bookingId');
     if (response.statusCode == 200 && response.data != null) {
       return TicketModel.fromJson(response.data as Map<String, dynamic>);
     }
@@ -41,11 +41,13 @@ class UserRemoteDataSource {
     throw Exception('Không thể lấy thông tin người dùng');
   }
 
-  Future<bool> rateMovie(int movieId, double score, String comment) async {
+  Future<bool> rateMovie(
+      int userId, int movieId, int score, String comment) async {
     try {
       final response = await _client.dio.post(
         ApiConstants.rateMovie,
         data: {
+          'userId': userId,
           'movieId': movieId,
           'score': score,
           'comment': comment,
@@ -70,4 +72,3 @@ class UserRemoteDataSource {
     return [];
   }
 }
-

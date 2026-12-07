@@ -7,10 +7,16 @@ class ShowtimeRemoteDataSource {
 
   ShowtimeRemoteDataSource(this._client);
 
-  Future<List<String>> getShowtimeDates() async {
-    final response = await _client.dio.get(ApiConstants.showtimeDates);
-    if (response.statusCode == 200 && response.data is List) {
-      return (response.data as List).map((e) => e.toString()).toList();
+  Future<List<String>> getShowtimeDates(int movieId) async {
+    final response = await _client.dio.get(
+      ApiConstants.showtimeDates,
+      queryParameters: {'movieId': movieId},
+    );
+    if (response.statusCode == 200 && response.data is Map) {
+      final dates = response.data['availDate'];
+      if (dates is List) {
+        return dates.map((e) => e.toString()).toList();
+      }
     }
     return [];
   }
@@ -38,4 +44,3 @@ class ShowtimeRemoteDataSource {
     throw Exception('Không tìm thấy suất chiếu');
   }
 }
-

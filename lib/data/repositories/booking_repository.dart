@@ -6,14 +6,22 @@ class BookingRepository {
 
   BookingRepository(this._remoteDataSource);
 
-  Future<BookingResponseModel> bookTicket(
-          int showtimeId, List<int> seatIds) =>
-      _remoteDataSource.bookTicket(showtimeId, seatIds);
+  Future<BookingResponseModel> bookTicket({
+    required int userId,
+    required int showtimeId,
+    required List<int> seatIds,
+    required double total,
+  }) =>
+      _remoteDataSource.bookTicket(
+        userId: userId,
+        showtimeId: showtimeId,
+        seatIds: seatIds,
+        total: total,
+      );
 
   Future<int> getBookingState(int bookingId) =>
       _remoteDataSource.getBookingState(bookingId);
 
-  Future<bool> cancelBooking(int bookingId) =>
-      _remoteDataSource.cancelBooking(bookingId);
+  Future<bool> cancelBooking(int bookingId, int userId) =>
+      _remoteDataSource.cancelBooking(bookingId, userId);
 }
-

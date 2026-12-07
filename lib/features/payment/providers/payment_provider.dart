@@ -1,8 +1,12 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/storage/secure_storage_service.dart';
+import '../../../core/utils/user_session_helper.dart';
 import '../../../data/models/showtime_model.dart';
 import '../../../data/repositories/booking_repository.dart';
 import '../../../data/repositories/showtime_repository.dart';
+import '../../../data/repositories/ticket_repository.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../movies/providers/movie_detail_provider.dart';
 import '../../seats/providers/seat_provider.dart';
 
@@ -60,6 +64,8 @@ class PaymentState {
 class PaymentNotifier extends StateNotifier<PaymentState> {
   final BookingRepository _bookingRepo;
   final ShowtimeRepository _showtimeRepo;
+  final TicketRepository _ticketRepo;
+  final SecureStorageService _storage;
   Timer? _countdownTimer;
   Timer? _pollingTimer;
 
@@ -69,8 +75,12 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
     required int showtimeId,
     required BookingRepository bookingRepo,
     required ShowtimeRepository showtimeRepo,
+    required TicketRepository ticketRepo,
+    required SecureStorageService storage,
   })  : _bookingRepo = bookingRepo,
         _showtimeRepo = showtimeRepo,
+        _ticketRepo = ticketRepo,
+        _storage = storage,
         super(PaymentState(
           bookingId: bookingId,
           qrUrl: qrUrl,
@@ -80,7 +90,6 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
   }
 
   Future<void> _init() async {
-    // Load showtime details
     try {
       final st = await _showtimeRepo.getShowtimeDetail(state.showtimeId);
       state = state.copyWith(showtime: st);
@@ -110,12 +119,10 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
       try {
         final bookingState = await _bookingRepo.getBookingState(state.bookingId);
         if (bookingState == 1) {
-          // 1: Paid successfully
           timer.cancel();
           _countdownTimer?.cancel();
           state = state.copyWith(isPaid: true);
         } else if (bookingState == 2) {
-          // 2: Cancelled / Expired
           timer.cancel();
           _countdownTimer?.cancel();
           state = state.copyWith(isExpired: true);
@@ -127,7 +134,10 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
   Future<void> cancelBooking() async {
     _pollingTimer?.cancel();
     _countdownTimer?.cancel();
-    await _bookingRepo.cancelBooking(state.bookingId);
+    try {
+      final userId = await resolveUserId(_storage, _ticketRepo);
+      await _bookingRepo.cancelBooking(state.bookingId, userId);
+    } catch (_) {}
   }
 
   @override
@@ -146,6 +156,8 @@ final paymentProvider = StateNotifierProvider.autoDispose
 
   final bookingRepo = ref.watch(bookingRepositoryProvider);
   final showtimeRepo = ref.watch(showtimeRepositoryProvider);
+  final ticketRepo = ref.watch(ticketRepositoryProvider);
+  final storage = ref.watch(secureStorageProvider);
 
   return PaymentNotifier(
     bookingId: bookingId,
@@ -153,5 +165,7 @@ final paymentProvider = StateNotifierProvider.autoDispose
     showtimeId: showtimeId,
     bookingRepo: bookingRepo,
     showtimeRepo: showtimeRepo,
+    ticketRepo: ticketRepo,
+    storage: storage,
   );
 });

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../data/models/ticket_model.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/auth/presentation/signup_screen.dart';
@@ -74,7 +75,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/ticket/:id',
         builder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
-          return TicketScreen(ticketId: id);
+          final ticket = state.extra is TicketModel ? state.extra as TicketModel : null;
+          return TicketScreen(ticketId: id, initialTicket: ticket);
         },
       ),
       GoRoute(

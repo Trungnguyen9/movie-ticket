@@ -9,7 +9,7 @@ class BookingResponseModel {
 
   factory BookingResponseModel.fromJson(Map<String, dynamic> json) {
     return BookingResponseModel(
-      bookingId: json['bookingId'] as int? ?? 0,
+      bookingId: (json['bookingId'] as num?)?.toInt() ?? 0,
       qrUrl: json['qrUrl'] as String? ?? '',
     );
   }
@@ -35,19 +35,39 @@ class TicketModel {
   });
 
   factory TicketModel.fromJson(Map<String, dynamic> json) {
-    var rawSeats = json['seatNumbers'];
-    List<String> parsedSeats = [];
-    if (rawSeats is List) {
-      parsedSeats = rawSeats.map((e) => e.toString()).toList();
+    final List<String> parsedSeats = [];
+    final rawSeat = json['seat'];
+    if (rawSeat is List) {
+      for (final item in rawSeat) {
+        if (item is Map) {
+          final row = item['row']?.toString() ?? '';
+          final col = item['col']?.toString() ?? '';
+          parsedSeats.add('$row$col');
+        } else {
+          parsedSeats.add(item.toString());
+        }
+      }
+    } else if (json['seatNumbers'] is List) {
+      parsedSeats.addAll(
+        (json['seatNumbers'] as List).map((e) => e.toString()),
+      );
     }
 
     return TicketModel(
-      id: json['id'] as int? ?? 0,
-      movieTitle: json['movieTitle'] as String? ?? '',
-      auditoriumName: json['auditoriumName'] as String? ?? '',
+      id: (json['ticketId'] as num?)?.toInt() ??
+          (json['id'] as num?)?.toInt() ??
+          0,
+      movieTitle:
+          json['movieName'] as String? ?? json['movieTitle'] as String? ?? '',
+      auditoriumName: json['audName'] as String? ??
+          json['auditoriumName'] as String? ??
+          '',
       seatNumbers: parsedSeats,
-      qrCodeUrl: json['qrCodeUrl'] as String? ?? '',
-      totalPrice: (json['totalPrice'] as num?)?.toDouble() ?? 0.0,
+      qrCodeUrl:
+          json['qr'] as String? ?? json['qrCodeUrl'] as String? ?? '',
+      totalPrice: (json['total'] as num?)?.toDouble() ??
+          (json['totalPrice'] as num?)?.toDouble() ??
+          0.0,
       payTime: json['payTime'] as String? ?? '',
     );
   }
@@ -70,12 +90,16 @@ class RatingModel {
 
   factory RatingModel.fromJson(Map<String, dynamic> json) {
     return RatingModel(
-      id: json['id'] as int? ?? 0,
-      userName: json['userName'] as String? ?? 'Khách xem phim',
+      id: (json['userId'] as num?)?.toInt() ??
+          (json['id'] as num?)?.toInt() ??
+          0,
+      userName: json['username'] as String? ??
+          json['userName'] as String? ??
+          'Khách xem phim',
       score: (json['score'] as num?)?.toDouble() ?? 0.0,
       comment: json['comment'] as String? ?? '',
-      createdAt: json['createdAt'] as String?,
+      createdAt:
+          json['ratedAt'] as String? ?? json['createdAt'] as String?,
     );
   }
 }
-

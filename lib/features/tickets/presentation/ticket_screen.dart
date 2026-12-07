@@ -10,16 +10,24 @@ import '../../../core/widgets/cinema_app_bar.dart';
 import '../../../core/widgets/cinema_badge.dart';
 import '../../../core/widgets/cinema_button.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../data/models/ticket_model.dart';
 import '../providers/ticket_provider.dart';
 
 class TicketScreen extends ConsumerWidget {
   final int ticketId;
+  final TicketModel? initialTicket;
 
-  const TicketScreen({super.key, required this.ticketId});
+  const TicketScreen({
+    super.key,
+    required this.ticketId,
+    this.initialTicket,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ticketAsync = ref.watch(ticketDetailProvider(ticketId));
+    final AsyncValue<TicketModel> ticketAsync = initialTicket != null
+        ? AsyncValue.data(initialTicket!)
+        : ref.watch(ticketDetailProvider(ticketId));
 
     return Scaffold(
       backgroundColor: CinemaColors.background,
