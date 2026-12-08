@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../features/auth/providers/auth_provider.dart';
+import '../network/api_failure.dart';
 import '../theme/colors.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
@@ -241,18 +245,18 @@ class CinemaEmptyView extends StatelessWidget {
   }
 }
 
-class CinemaErrorView extends StatelessWidget {
-  final String message;
+class CinemaErrorView extends ConsumerWidget {
+  final ApiFailure failure;
   final VoidCallback onRetry;
 
   const CinemaErrorView({
     super.key,
-    required this.message,
+    required this.failure,
     required this.onRetry,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -273,7 +277,7 @@ class CinemaErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              message,
+              failure.message,
               textAlign: TextAlign.center,
               style: CinemaTypography.condensed(
                 color: CinemaColors.textPrimary,
@@ -283,10 +287,15 @@ class CinemaErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             CinemaButton(
-              text: 'Thử lại',
-              icon: Icons.refresh,
+              text: failure.requiresLogin ? 'Đăng nhập' : 'Thử lại',
+              icon: failure.requiresLogin ? Icons.login : Icons.refresh,
               isFullWidth: false,
-              onPressed: onRetry,
+              onPressed: failure.requiresLogin
+                  ? () async {
+                      await ref.read(authStateProvider.notifier).logout();
+                      if (context.mounted) context.go('/login');
+                    }
+                  : onRetry,
             ),
           ],
         ),
