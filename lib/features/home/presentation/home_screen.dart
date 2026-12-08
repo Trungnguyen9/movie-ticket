@@ -148,7 +148,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 backgroundColor: CinemaColors.navyMid,
                                 foregroundColor: Colors.white,
                               ),
-                              icon: const Icon(Icons.confirmation_number_outlined, size: 20),
+                              icon: const Icon(
+                                  Icons.confirmation_number_outlined,
+                                  size: 20),
                               onPressed: () => context.go('/tickets'),
                             ),
                           ],
@@ -195,7 +197,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       ),
                                       onPressed: () {
                                         _searchController.clear();
-                                        ref.read(homeStateProvider.notifier).search('');
+                                        ref
+                                            .read(homeStateProvider.notifier)
+                                            .search('');
                                       },
                                     )
                                   : null,
@@ -215,18 +219,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
             ),
-
-            // Carousel Banner (shown when not searching)
-            if (_searchController.text.isEmpty && state.movies.isNotEmpty) ...[
+// Carousel Banner
+            if (_searchController.text.isEmpty && state.movies.isNotEmpty)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                   child: _buildBannerCarousel(state.movies),
                 ),
               ),
-            ],
 
-            // Category Filter Chips
+// Category Filter Chips
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
@@ -234,7 +236,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
 
-            // Section Header
+// Section Header
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
@@ -266,14 +268,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       ],
                     ),
-                    if (state.selectedCategoryId != null || _searchController.text.isNotEmpty)
+                    if (state.selectedCategoryId != null ||
+                        _searchController.text.isNotEmpty)
                       TextButton(
                         onPressed: () {
                           _searchController.clear();
-                          ref.read(homeStateProvider.notifier).selectCategory(null);
+                          ref
+                              .read(homeStateProvider.notifier)
+                              .selectCategory(null);
                         },
                         style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
@@ -291,6 +297,55 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
 
+// Main Grid / States
+            if (state.isLoading)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: CinemaLoadingView(message: 'Đang tải danh sách phim...'),
+              )
+            else if (state.error != null)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: CinemaErrorView(
+                  failure: state.error!,
+                  onRetry: () =>
+                      ref.read(homeStateProvider.notifier).loadInitialData(),
+                ),
+              )
+            else if (state.movies.isEmpty)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: CinemaEmptyView(
+                  message: 'Không tìm thấy phim nào phù hợp.',
+                  icon: Icons.movie_outlined,
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.62,
+                    crossAxisSpacing: 14,
+                    mainAxisSpacing: 16,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final movie = state.movies[index];
+                      return CinemaMovieCard(
+                        movie: movie,
+                        onTap: () {
+                          if (movie.id != null) {
+                            context.push('/movie/${movie.id}');
+                          }
+                        },
+                      );
+                    },
+                    childCount: state.movies.length,
+                  ),
+                ),
+              ),
             // Main Grid / States
             if (state.isLoading)
               const SliverToBoxAdapter(
@@ -300,8 +355,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: CinemaErrorView(
-                  message: state.error!,
-                  onRetry: () => ref.read(homeStateProvider.notifier).loadInitialData(),
+                  failure: state.error!,
+                  onRetry: () {
+                    ref.read(homeStateProvider.notifier).loadInitialData();
+                  },
                 ),
               )
             else if (state.movies.isEmpty)
@@ -386,10 +443,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       CachedNetworkImage(
                         imageUrl: movie.poster,
                         fit: BoxFit.cover,
-                        placeholder: (_, __) => Container(color: CinemaColors.navyDark),
+                        placeholder: (_, __) =>
+                            Container(color: CinemaColors.navyDark),
                         errorWidget: (_, __, ___) => Container(
                           color: CinemaColors.navyDark,
-                          child: const Icon(Icons.movie_outlined, color: Colors.white54, size: 40),
+                          child: const Icon(Icons.movie_outlined,
+                              color: Colors.white54, size: 40),
                         ),
                       ),
                       // Navy gradient overlay for crisp text contrast
@@ -412,7 +471,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         top: 12,
                         left: 12,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: CinemaColors.primary,
                             borderRadius: BorderRadius.circular(6),
@@ -462,7 +522,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       ),
                                       const SizedBox(width: 4),
                                       Text(
-                                        (movie.avg > 0 ? movie.avg : 8.5).toStringAsFixed(1),
+                                        (movie.avg > 0 ? movie.avg : 8.5)
+                                            .toStringAsFixed(1),
                                         style: CinemaTypography.condensed(
                                           color: Colors.white,
                                           fontSize: 13,
@@ -484,7 +545,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                             const SizedBox(width: 10),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 8),
                               decoration: BoxDecoration(
                                 color: CinemaColors.primary,
                                 borderRadius: CinemaRadius.smAll,
@@ -521,7 +583,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               width: isSelected ? 22 : 7,
               height: 6,
               decoration: BoxDecoration(
-                color: isSelected ? CinemaColors.primary : CinemaColors.navyPale,
+                color:
+                    isSelected ? CinemaColors.primary : CinemaColors.navyPale,
                 borderRadius: CinemaRadius.pillAll,
               ),
             );
@@ -544,7 +607,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             return _buildChip(
               label: 'Tất cả',
               isSelected: isSelected,
-              onTap: () => ref.read(homeStateProvider.notifier).selectCategory(null),
+              onTap: () =>
+                  ref.read(homeStateProvider.notifier).selectCategory(null),
             );
           }
           final cate = state.categories[index - 1];
@@ -552,7 +616,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           return _buildChip(
             label: cate.name,
             isSelected: isSelected,
-            onTap: () => ref.read(homeStateProvider.notifier).selectCategory(cate.id),
+            onTap: () =>
+                ref.read(homeStateProvider.notifier).selectCategory(cate.id),
           );
         },
       ),

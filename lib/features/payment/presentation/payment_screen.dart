@@ -1,6 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/colors.dart';
@@ -10,6 +9,7 @@ import '../../../core/widgets/cinema_app_bar.dart';
 import '../../../core/widgets/cinema_badge.dart';
 import '../../../core/widgets/cinema_button.dart';
 import '../../../core/widgets/cinema_dialog.dart';
+import '../../../core/widgets/state_views.dart';
 import '../providers/payment_provider.dart';
 
 class PaymentScreen extends ConsumerWidget {
@@ -24,35 +24,22 @@ class PaymentScreen extends ConsumerWidget {
     required this.showtimeId,
   });
 
-  void _copyToClipboard(BuildContext context, String text, String label) {
-    Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Đã sao chép $label'),
-        backgroundColor: CinemaColors.success,
-        duration: const Duration(seconds: 1),
-      ),
-    );
-  }
+  PaymentArgs get _args => (bookingId: bookingId, qrUrl: qrUrl, showtimeId: showtimeId);
 
   void _onCancel(BuildContext context, WidgetRef ref) async {
     final confirmed = await CinemaConfirmDialog.show(
       context,
-      title: 'Hủy đơn đặt vé',
-      message: 'Bạn có chắc chắn muốn hủy đơn hàng này và giải phóng ghế ngồi?',
-      confirmText: 'HỦY ĐƠN',
+      title: 'Hủy lượt đặt vé',
+      message: 'Bạn có muốn hủy lượt đặt vé và trả lại các ghế đã giữ?',
+      confirmText: 'HỦY ĐẶT VÉ',
       cancelText: 'QUAY LẠI',
       isDestructive: true,
     );
 
     if (confirmed == true && context.mounted) {
-      await ref.read(paymentProvider({
-        'bookingId': bookingId,
-        'qrUrl': qrUrl,
-        'showtimeId': showtimeId,
-      }).notifier).cancelBooking();
+      final cancelled = await ref.read(paymentProvider(_args).notifier).cancelBooking();
 
-      if (context.mounted) {
+      if (cancelled && context.mounted) {
         context.go('/home');
       }
     }
@@ -60,15 +47,18 @@ class PaymentScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final args = {
-      'bookingId': bookingId,
-      'qrUrl': qrUrl,
-      'showtimeId': showtimeId,
-    };
+    final args = _args;
     final state = ref.watch(paymentProvider(args));
     final isUrgent = state.remainingSeconds <= 120;
 
     ref.listen<PaymentState>(paymentProvider(args), (previous, next) {
+      final failure = next.error;
+      if (failure != null && failure != previous?.error &&
+          !failure.requiresLogin && !next.isExpired) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(failure.message)),
+        );
+      }
       if (next.isPaid && !(previous?.isPaid ?? false)) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -118,6 +108,14 @@ class PaymentScreen extends ConsumerWidget {
         );
       }
     });
+
+    final failure = state.error;
+    if (failure != null && failure.requiresLogin) {
+      return Scaffold(
+        appBar: const CinemaAppBar(title: 'Thanh toán'),
+        body: CinemaErrorView(failure: failure, onRetry: () {}),
+      );
+    }
 
     return PopScope(
       canPop: false,
@@ -202,7 +200,7 @@ class PaymentScreen extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Đơn hàng #$bookingId',
+                            'Mã đặt vé #$bookingId',
                             style: CinemaTypography.condensed(
                               color: CinemaColors.textPrimary,
                               fontWeight: FontWeight.w700,
@@ -247,16 +245,20 @@ class PaymentScreen extends ConsumerWidget {
                           border: Border.all(color: CinemaColors.border, width: 1.5),
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: CachedNetworkImage(
-                          imageUrl: qrUrl,
-                          fit: BoxFit.contain,
-                          placeholder: (context, url) => const Center(
-                            child: CircularProgressIndicator(color: CinemaColors.primary),
-                          ),
-                          errorWidget: (context, url, error) => const Center(
-                            child: Icon(Icons.qr_code_2, size: 84, color: CinemaColors.navyMid),
-                          ),
-                        ),
+                        child: state.qrUrl.isEmpty
+                            ? const Center(
+                                child: Text('Chưa có mã QR cho lượt đặt vé này.'),
+                              )
+                            : CachedNetworkImage(
+                                imageUrl: state.qrUrl,
+                                fit: BoxFit.contain,
+                                placeholder: (context, url) => const Center(
+                                  child: CircularProgressIndicator(color: CinemaColors.primary),
+                                ),
+                                errorWidget: (context, url, error) => const Center(
+                                  child: Text('Không thể tải mã QR thanh toán.'),
+                                ),
+                              ),
                       ),
                       const SizedBox(height: 14),
                       Container(
@@ -291,51 +293,11 @@ class PaymentScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
-
-                // Bank Transfer Details Card
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: CinemaColors.surface,
-                    borderRadius: CinemaRadius.lgAll,
-                    border: Border.all(color: CinemaColors.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Thông tin chuyển khoản thủ công',
-                        style: CinemaTypography.condensed(
-                          color: CinemaColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      _buildInfoRow('Ngân hàng', 'MBBank (Quân Đội)', null, null),
-                      _buildInfoRow(
-                        'Số tài khoản',
-                        '0368153443',
-                        Icons.copy_rounded,
-                        () => _copyToClipboard(context, '0368153443', 'Số tài khoản'),
-                      ),
-                      _buildInfoRow('Chủ tài khoản', 'NGUYEN PHUC THI', null, null),
-                      _buildInfoRow(
-                        'Nội dung CK',
-                        'VEMOVIE $bookingId',
-                        Icons.copy_rounded,
-                        () => _copyToClipboard(context, 'VEMOVIE $bookingId', 'Nội dung chuyển khoản'),
-                        isLast: true,
-                      ),
-                    ],
-                  ),
-                ),
                 const SizedBox(height: 22),
 
                 // Cancel button
                 CinemaButton(
-                  text: 'HỦY GIAO DỊCH',
+                  text: 'HỦY ĐẶT VÉ',
                   icon: Icons.close,
                   variant: CinemaButtonVariant.outlined,
                   onPressed: () => _onCancel(context, ref),
@@ -344,57 +306,6 @@ class PaymentScreen extends ConsumerWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(
-    String label,
-    String value,
-    IconData? icon,
-    VoidCallback? onTap, {
-    bool isLast = false,
-  }) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: CinemaTypography.condensed(
-              color: CinemaColors.textMuted,
-              fontSize: 13,
-            ),
-          ),
-          Row(
-            children: [
-              Text(
-                value,
-                style: CinemaTypography.condensed(
-                  color: CinemaColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                ),
-              ),
-              if (icon != null && onTap != null) ...[
-                const SizedBox(width: 8),
-                InkWell(
-                  onTap: onTap,
-                  borderRadius: BorderRadius.circular(6),
-                  child: Container(
-                    padding: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      color: CinemaColors.primaryPale,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Icon(icon, size: 15, color: CinemaColors.primary),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ],
       ),
     );
   }

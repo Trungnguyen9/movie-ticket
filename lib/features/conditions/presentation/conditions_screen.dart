@@ -22,7 +22,7 @@ class ConditionsScreen extends StatelessWidget {
             children: [
               _buildSection(
                 '1. Quy định đặt vé và giữ chỗ',
-                'Khi thực hiện đặt vé qua ứng dụng, ghế của quý khách sẽ được giữ tạm thời trong vòng 10 phút để hoàn tất quy trình thanh toán. Sau 10 phút nếu đơn hàng chưa được thanh toán thành công, hệ thống sẽ tự động hủy giữ chỗ để nhường cho khách hàng khác.',
+                'Khi thực hiện đặt vé qua ứng dụng, ghế của quý khách sẽ được giữ tạm thời trong vòng 10 phút để hoàn tất quy trình thanh toán. Nếu chưa thanh toán sau 10 phút, hệ thống sẽ tự động giải phóng ghế.',
               ),
               const SizedBox(height: 14),
               _buildSection(

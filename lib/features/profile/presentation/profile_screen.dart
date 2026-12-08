@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/network/api_failure.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/spacing.dart';
@@ -132,7 +133,7 @@ class ProfileScreen extends ConsumerWidget {
       body: userAsync.when(
         loading: () => const CinemaLoadingView(message: 'Đang tải thông tin cá nhân...'),
         error: (err, _) => CinemaErrorView(
-          message: 'Không thể tải thông tin: $err',
+          failure: ApiFailure.from(err, fallback: 'Không thể tải thông tin cá nhân.'),
           onRetry: () => ref.refresh(userInfoProvider),
         ),
         data: (user) {

@@ -164,7 +164,7 @@ class MovieDetailScreen extends ConsumerWidget {
         backgroundColor: CinemaColors.background,
         appBar: const CinemaAppBar(title: 'Chi Tiết Phim'),
         body: CinemaErrorView(
-          message: state.error!,
+          failure: state.error!,
           onRetry: () => ref.read(movieDetailProvider(movieId).notifier).loadDetails(),
         ),
       );
@@ -623,6 +623,15 @@ class MovieDetailScreen extends ConsumerWidget {
         child: Center(
           child: CircularProgressIndicator(color: CinemaColors.primary, strokeWidth: 2.5),
         ),
+      );
+    }
+
+    if (state.error != null) {
+      return CinemaErrorView(
+        failure: state.error!,
+        onRetry: () => ref
+            .read(movieDetailProvider(movieId).notifier)
+            .loadShowtimes(state.selectedDate),
       );
     }
 
