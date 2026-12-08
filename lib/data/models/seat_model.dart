@@ -27,7 +27,7 @@ class SeatModel {
   final int id;
   final String row;
   final int col;
-  final int state; // 0: Available, 1: Booked, 2: Held, 3: Booked
+  final int state; // 0: Available, 1: Held by another user, 2: Held by me, 3: Sold
   final SeatTypeModel type;
   final double price;
 
@@ -41,7 +41,10 @@ class SeatModel {
   });
 
   String get seatCode => '$row$col';
-  bool get isBooked => state == 1 || state == 3;
+  bool get isHeldByOther => state == 1;
+  bool get isHeldByMe => state == 2;
+  bool get isSold => state == 3;
+  bool get isBooked => isHeldByOther || isSold;
   bool get isAvailable => state == 0;
   bool get isVip => type.isVip;
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../data/models/ticket_model.dart';
@@ -15,10 +16,13 @@ import '../features/tickets/presentation/ticket_history_screen.dart';
 import '../features/tickets/presentation/ticket_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider);
+  final authentication = ValueNotifier(ref.read(authStateProvider).isAuthenticated);
+  ref.listen(authStateProvider.select((state) => state.isAuthenticated),
+      (_, isAuthenticated) => authentication.value = isAuthenticated);
 
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: '/home',
+    refreshListenable: authentication,
     routes: [
       GoRoute(
         path: '/login',
@@ -89,10 +93,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
     redirect: (context, state) {
-      final isAuth = authState.isAuthenticated;
+      final isAuth = authentication.value;
       // If user is not authenticated and trying to access protected booking routes
       final isProtected = state.matchedLocation.startsWith('/seat-selection') ||
           state.matchedLocation.startsWith('/payment') ||
+          state.matchedLocation.startsWith('/ticket/') ||
           state.matchedLocation == '/tickets' ||
           state.matchedLocation == '/profile';
 
@@ -107,4 +112,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
   );
+  ref.onDispose(() {
+    router.dispose();
+    authentication.dispose();
+  });
+  return router;
 });

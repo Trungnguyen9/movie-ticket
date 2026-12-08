@@ -10,7 +10,6 @@ class AuthRepository {
   Future<String> login(String email, String password) async {
     final result = await _remoteDataSource.login(email, password);
     await _storageService.saveToken(result.token);
-    await _storageService.saveUserId(result.userId);
     await _storageService.saveUserRole(result.role);
     await _storageService.saveUserEmail(email);
     return result.token;

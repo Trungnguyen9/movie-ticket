@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/network/api_failure.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/storage/secure_storage_service.dart';
 import '../../../data/datasources/auth_remote_datasource.dart';
@@ -71,7 +72,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: e.toString().replaceAll('Exception: ', ''),
+        error: ApiFailure.from(e, fallback: 'Không thể đăng nhập. Vui lòng kiểm tra email và mật khẩu.').message,
       );
       return false;
     }
@@ -87,7 +88,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: e.toString().replaceAll('Exception: ', ''),
+        error: ApiFailure.from(e, fallback: 'Không thể đăng ký. Vui lòng kiểm tra thông tin đã nhập.').message,
       );
       return false;
     }
@@ -102,7 +103,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: e.toString().replaceAll('Exception: ', ''),
+        error: ApiFailure.from(e, fallback: 'Không thể gửi mã xác nhận. Vui lòng thử lại.').message,
       );
       return false;
     }
@@ -118,7 +119,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: e.toString().replaceAll('Exception: ', ''),
+        error: ApiFailure.from(e, fallback: 'Không thể đặt lại mật khẩu. Vui lòng kiểm tra mã xác nhận.').message,
       );
       return false;
     }

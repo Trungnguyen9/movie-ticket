@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../storage/secure_storage_service.dart';
+import 'api_failure.dart';
 
 class AuthInterceptor extends Interceptor {
   final SecureStorageService _storageService;
@@ -9,27 +10,27 @@ class AuthInterceptor extends Interceptor {
   @override
   void onRequest(
       RequestOptions options, RequestInterceptorHandler handler) async {
-    // Only attach token for protected routes
-    final path = options.path;
-    final isPublic = path.startsWith('/auth/') || path.startsWith('/public/');
+    if (!requiresSession(options.path)) return handler.next(options);
 
-    if (!isPublic) {
+    try {
       final token = await _storageService.getToken();
-      if (token != null && token.isNotEmpty) {
-        options.headers['Authorization'] = 'Bearer $token';
+      if (token == null ||
+          token.trim().isEmpty ||
+          _storageService.isTokenExpired(token)) {
+        return handler.reject(DioException(
+          requestOptions: options,
+          error: const ApiFailure.signIn(),
+        ));
       }
+      options.headers['Authorization'] = 'Bearer $token';
+      return handler.next(options);
+    } catch (error, stackTrace) {
+      return handler.reject(DioException(
+        requestOptions: options,
+        error: error,
+        stackTrace: stackTrace,
+      ));
     }
-
-    return handler.next(options);
-  }
-
-  @override
-  void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (err.response?.statusCode == 401) {
-      // Clear token on 401 Unauthorized
-      _storageService.clearAll();
-    }
-    return handler.next(err);
   }
 }
 

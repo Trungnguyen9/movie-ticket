@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureStorageService {
@@ -24,13 +26,38 @@ class SecureStorageService {
     return await _storage.read(key: _tokenKey);
   }
 
-  Future<void> saveUserId(int userId) async {
-    await _storage.write(key: _userIdKey, value: userId.toString());
+  Future<int?> getUserIdFromToken() async {
+    final token = await getToken();
+    final claims = token == null ? null : _readClaims(token);
+    if (claims == null) return null;
+
+    for (final key in ['userId', 'user_id', 'id', 'sub']) {
+      final value = claims[key];
+      final id = value is String ? int.tryParse(value, radix: 10) : value;
+      if (id is int && id > 0 && id <= 2147483647) return id;
+    }
+    return null;
   }
 
-  Future<int?> getUserId() async {
-    final val = await _storage.read(key: _userIdKey);
-    return val != null ? int.tryParse(val) : null;
+  bool isTokenExpired(String token) {
+    final expiry = _readClaims(token)?['exp'];
+    return expiry is num &&
+        expiry <= DateTime.now().millisecondsSinceEpoch / 1000;
+  }
+
+  Map<String, dynamic>? _readClaims(String token) {
+    final parts = token.split('.');
+    if (parts.length != 3) return null;
+
+    try {
+      final payload = utf8.decode(
+        base64Url.decode(base64Url.normalize(parts[1])),
+      );
+      final claims = jsonDecode(payload);
+      return claims is Map<String, dynamic> ? claims : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   Future<void> saveUserEmail(String email) async {
