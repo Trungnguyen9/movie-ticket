@@ -2,6 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../data/models/ticket_model.dart';
+import '../features/admin/presentation/admin_create_schedule_screen.dart';
+import '../features/admin/presentation/admin_home_screen.dart';
+import '../features/admin/presentation/admin_movie_detail_screen.dart';
+import '../features/admin/presentation/admin_movie_manage_screen.dart';
+import '../features/admin/presentation/admin_schedule_screen.dart';
+import '../features/admin/presentation/admin_showtime_detail_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/auth/presentation/signup_screen.dart';
@@ -14,6 +20,14 @@ import '../features/profile/presentation/profile_screen.dart';
 import '../features/seats/presentation/seat_selection_screen.dart';
 import '../features/tickets/presentation/ticket_history_screen.dart';
 import '../features/tickets/presentation/ticket_screen.dart';
+
+class _RouterRefreshNotifier extends ChangeNotifier {
+  _RouterRefreshNotifier(Ref ref) {
+    ref.listen<AuthState>(authStateProvider, (_, __) {
+      notifyListeners();
+    });
+  }
+}
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authentication = ValueNotifier(ref.read(authStateProvider).isAuthenticated);
@@ -40,6 +54,41 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/conditions',
         builder: (context, state) => const ConditionsScreen(),
       ),
+      // Ported Admin Routes from movie-ticket NavGraph.kt
+      GoRoute(
+        path: '/admin',
+        builder: (context, state) => const AdminHomeScreen(),
+      ),
+      GoRoute(
+        path: '/admin/movies',
+        builder: (context, state) => const AdminMovieManageScreen(),
+      ),
+      GoRoute(
+        path: '/admin/movie/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          return AdminMovieDetailScreen(movieId: id);
+        },
+      ),
+      GoRoute(
+        path: '/admin/schedule',
+        builder: (context, state) => const AdminScheduleScreen(),
+      ),
+      GoRoute(
+        path: '/admin/showtime-detail/:movieId',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['movieId'] ?? '') ?? 0;
+          return AdminShowtimeDetailScreen(movieId: id);
+        },
+      ),
+      GoRoute(
+        path: '/admin/create-showtime/:movieId',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['movieId'] ?? '') ?? 0;
+          return AdminCreateScheduleScreen(movieId: id);
+        },
+      ),
+      // User Routes
       GoRoute(
         path: '/home',
         builder: (context, state) => const HomeScreen(),
@@ -79,7 +128,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/ticket/:id',
         builder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
-          final ticket = state.extra is TicketModel ? state.extra as TicketModel : null;
+          final ticket =
+              state.extra is TicketModel ? state.extra as TicketModel : null;
           return TicketScreen(ticketId: id, initialTicket: ticket);
         },
       ),
@@ -101,12 +151,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           state.matchedLocation == '/tickets' ||
           state.matchedLocation == '/profile';
 
-      if (!isAuth && isProtected) {
-        return '/login';
+      if (loc == '/login' || loc == '/signup') {
+        return isAdmin ? '/admin' : '/home';
       }
 
-      if (isAuth && (state.matchedLocation == '/login' || state.matchedLocation == '/signup')) {
+      if (isAdminRoute && !isAdmin) {
         return '/home';
+      }
+
+      if (loc == '/home' && isAdmin) {
+        return '/admin';
       }
 
       return null;

@@ -7,6 +7,7 @@ class SecureStorageService {
   static const _userIdKey = 'user_id';
   static const _userEmailKey = 'user_email';
   static const _userRoleKey = 'user_role';
+  static const _baseUrlKey = 'backend_base_url';
 
   final FlutterSecureStorage _storage;
 
@@ -76,8 +77,19 @@ class SecureStorageService {
     return await _storage.read(key: _userRoleKey);
   }
 
+  Future<void> saveBaseUrl(String url) async {
+    await _storage.write(key: _baseUrlKey, value: url);
+  }
+
+  Future<String?> getBaseUrl() async {
+    return await _storage.read(key: _baseUrlKey);
+  }
+
   Future<void> clearAll() async {
-    await _storage.deleteAll();
+    await _storage.delete(key: _tokenKey);
+    await _storage.delete(key: _userIdKey);
+    await _storage.delete(key: _userEmailKey);
+    await _storage.delete(key: _userRoleKey);
   }
 }
 

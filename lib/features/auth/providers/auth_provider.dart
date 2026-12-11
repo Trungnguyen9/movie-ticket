@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_failure.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/storage/secure_storage_service.dart';
+import '../../../core/utils/role_utils.dart';
 import '../../../data/datasources/auth_remote_datasource.dart';
 import '../../../data/repositories/auth_repository.dart';
 
@@ -26,25 +27,37 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 class AuthState {
   final bool isLoading;
   final bool isAuthenticated;
+  final bool isInitialized;
+  final String? role;
   final String? error;
   final String? successMessage;
 
   const AuthState({
     this.isLoading = false,
     this.isAuthenticated = false,
+    this.isInitialized = false,
+    this.role,
     this.error,
     this.successMessage,
   });
 
+  bool get isAdmin => isAuthenticated && RoleUtils.isAdmin(role);
+  bool get isUser => isAuthenticated && RoleUtils.isUser(role);
+
   AuthState copyWith({
     bool? isLoading,
     bool? isAuthenticated,
+    bool? isInitialized,
+    String? role,
+    bool clearRole = false,
     String? error,
     String? successMessage,
   }) {
     return AuthState(
       isLoading: isLoading ?? this.isLoading,
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
+      isInitialized: isInitialized ?? this.isInitialized,
+      role: clearRole ? null : (role ?? this.role),
       error: error,
       successMessage: successMessage,
     );
@@ -60,14 +73,33 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> checkAuthStatus() async {
     final loggedIn = await _repository.isLoggedIn();
-    state = state.copyWith(isAuthenticated: loggedIn);
+    if (!loggedIn) {
+      state = const AuthState(
+        isAuthenticated: false,
+        isInitialized: true,
+        role: null,
+      );
+      return;
+    }
+
+    final savedRole = await _repository.getSavedRole();
+    state = AuthState(
+      isAuthenticated: true,
+      isInitialized: true,
+      role: savedRole,
+    );
   }
 
   Future<bool> login(String email, String password) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      await _repository.login(email, password);
-      state = state.copyWith(isLoading: false, isAuthenticated: true);
+      final role = await _repository.login(email, password);
+      state = state.copyWith(
+        isLoading: false,
+        isAuthenticated: true,
+        isInitialized: true,
+        role: role,
+      );
       return true;
     } catch (e) {
       state = state.copyWith(
@@ -127,7 +159,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> logout() async {
     await _repository.logout();
-    state = const AuthState(isAuthenticated: false);
+    state = const AuthState(
+      isAuthenticated: false,
+      isInitialized: true,
+      role: null,
+    );
   }
 }
 
@@ -136,4 +172,3 @@ final authStateProvider =
   final repo = ref.watch(authRepositoryProvider);
   return AuthNotifier(repo);
 });
-

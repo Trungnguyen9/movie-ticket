@@ -48,6 +48,17 @@ class SeatModel {
   bool get isAvailable => state == 0;
   bool get isVip => type.isVip;
 
+  SeatModel copyWith({int? state}) {
+    return SeatModel(
+      id: id,
+      row: row,
+      col: col,
+      state: state ?? this.state,
+      type: type,
+      price: price,
+    );
+  }
+
   factory SeatModel.fromJson(Map<String, dynamic> json) {
     return SeatModel(
       id: json['id'] as int? ?? 0,

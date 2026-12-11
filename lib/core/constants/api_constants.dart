@@ -1,3 +1,6 @@
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 class ApiConstants {
   // Base URL configuration:
   // For Android Emulator: 10.0.2.2:8080
@@ -5,6 +8,16 @@ class ApiConstants {
   // For Physical Device: replace with your local PC LAN IP (e.g. 192.168.1.x:8080)
   static const String defaultBaseUrl = 'http://127.0.0.1:8080';
   static String baseUrl = defaultBaseUrl;
+
+  /// WebSocket STOMP endpoint compatible with Spring Boot SockJS (`/ws/websocket`)
+  static String get wsUrl {
+    final normalized =
+        baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
+    if (normalized.startsWith('https://')) {
+      return '${normalized.replaceFirst('https://', 'wss://')}/ws/websocket';
+    }
+    return '${normalized.replaceFirst('http://', 'ws://')}/ws/websocket';
+  }
 
   // Timeout settings
   static const Duration connectTimeout = Duration(seconds: 15);
@@ -46,5 +59,14 @@ class ApiConstants {
   // Ratings
   static const String rateMovie = '/user/rating';
   static const String movieRatings = '/user/rate'; // /user/rate/{movieId}
+
+  // Admin endpoints (Requires ROLE_ADMIN)
+  static const String adminRevenueDaily = '/admin/revenue/daily'; // /{from}/{to}
+  static const String adminAddMovie = '/admin/movie/add';
+  static const String adminUpdateMovie = '/admin/movie/update'; // /{id}
+  static const String adminDeleteMovie = '/admin/movie/delete'; // /{id}
+  static const String adminSchedule = '/admin/schedule';
+  static const String adminScheduleMovie = '/admin/schedule-movie';
+  static const String adminCountSeat = '/admin/count-seat'; // /{showtimeId}
 }
 

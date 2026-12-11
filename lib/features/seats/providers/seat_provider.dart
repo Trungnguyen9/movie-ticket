@@ -88,6 +88,9 @@ class SeatNotifier extends StateNotifier<SeatState> {
   bool _refreshingSeats = false;
   int _seatRevision = 0;
 
+  StompClient? _stompClient;
+  int? _currentUserId;
+
   SeatNotifier(
     this.showtimeId,
     this._seatRepo,
