@@ -1,5 +1,6 @@
 import '../datasources/auth_remote_datasource.dart';
 import '../../core/storage/secure_storage_service.dart';
+import '../../core/utils/role_utils.dart';
 
 class AuthRepository {
   final AuthRemoteDataSource _remoteDataSource;
@@ -9,11 +10,12 @@ class AuthRepository {
 
   Future<String> login(String email, String password) async {
     final result = await _remoteDataSource.login(email, password);
+    final normalizedRole = RoleUtils.normalize(result.role);
     await _storageService.saveToken(result.token);
     await _storageService.saveUserId(result.userId);
-    await _storageService.saveUserRole(result.role);
+    await _storageService.saveUserRole(normalizedRole);
     await _storageService.saveUserEmail(email);
-    return result.token;
+    return normalizedRole;
   }
 
   Future<String> signup(
@@ -33,6 +35,12 @@ class AuthRepository {
   Future<bool> isLoggedIn() async {
     final token = await _storageService.getToken();
     return token != null && token.isNotEmpty;
+  }
+
+  Future<String?> getSavedRole() async {
+    final raw = await _storageService.getUserRole();
+    final normalized = RoleUtils.normalize(raw);
+    return normalized.isEmpty ? null : normalized;
   }
 
   Future<void> logout() async {

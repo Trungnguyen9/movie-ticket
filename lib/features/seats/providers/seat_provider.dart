@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:stomp_dart_client/stomp_dart_client.dart';
+import '../../../core/constants/api_constants.dart';
 import '../../../core/storage/secure_storage_service.dart';
 import '../../../core/utils/user_session_helper.dart';
 import '../../../data/datasources/booking_remote_datasource.dart';
@@ -74,6 +77,9 @@ class SeatNotifier extends StateNotifier<SeatState> {
   final TicketRepository _ticketRepo;
   final SecureStorageService _storage;
 
+  StompClient? _stompClient;
+  int? _currentUserId;
+
   SeatNotifier(
     this.showtimeId,
     this._seatRepo,
@@ -89,6 +95,7 @@ class SeatNotifier extends StateNotifier<SeatState> {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final userId = await resolveUserId(_storage, _ticketRepo);
+      _currentUserId = userId;
       final showtime = await _showtimeRepo.getShowtimeDetail(showtimeId);
       final seats = await _seatRepo.getSeats(showtimeId, userId);
 
@@ -97,12 +104,71 @@ class SeatNotifier extends StateNotifier<SeatState> {
         showtime: showtime,
         seats: seats,
       );
+
+      _connectStomp();
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
         error: e.toString().replaceAll('Exception: ', ''),
       );
     }
+  }
+
+  void _connectStomp() {
+    if (_stompClient != null) return;
+    try {
+      _stompClient = StompClient(
+        config: StompConfig(
+          url: ApiConstants.wsUrl,
+          onConnect: (StompFrame frame) {
+            _stompClient?.subscribe(
+              destination: '/topic/seats$showtimeId',
+              callback: _onSeatStatusMessage,
+            );
+          },
+          onWebSocketError: (_) {},
+          onStompError: (_) {},
+        ),
+      );
+      _stompClient?.activate();
+    } catch (_) {}
+  }
+
+  void _onSeatStatusMessage(StompFrame frame) {
+    final body = frame.body;
+    if (body == null || body.isEmpty) return;
+    try {
+      final data = jsonDecode(body);
+      if (data is! Map) return;
+      final seatId = (data['seatId'] as num?)?.toInt();
+      final newState = (data['state'] as num?)?.toInt();
+      final eventUserId = (data['userId'] as num?)?.toInt();
+      if (seatId == null || newState == null) return;
+
+      // Map HELD(2) from another user to state 1 (held by someone else)
+      final effectiveState =
+          (newState == 2 && eventUserId != _currentUserId) ? 1 : newState;
+
+      final updatedSeats = state.seats
+          .map((s) => s.id == seatId ? s.copyWith(state: effectiveState) : s)
+          .toList();
+
+      var updatedSelected = state.selectedSeats;
+      String? msg = state.error;
+      if (effectiveState == 1 || effectiveState == 3) {
+        if (updatedSelected.any((s) => s.id == seatId)) {
+          updatedSelected =
+              updatedSelected.where((s) => s.id != seatId).toList();
+          msg = 'Một ghế bạn đang chọn vừa được người khác giữ hoặc đặt';
+        }
+      }
+
+      state = state.copyWith(
+        seats: updatedSeats,
+        selectedSeats: updatedSelected,
+        error: msg,
+      );
+    } catch (_) {}
   }
 
   void toggleSeat(SeatModel seat) {
@@ -136,7 +202,6 @@ class SeatNotifier extends StateNotifier<SeatState> {
       final userId = await resolveUserId(_storage, _ticketRepo);
       final seatIds = state.selectedSeats.map((s) => s.id).toList();
 
-      // Hold each selected seat individually as required by HoldSeatReq
       for (final seatId in seatIds) {
         final held = await _seatRepo.holdSeat(showtimeId, seatId, userId);
         if (!held) {
@@ -148,7 +213,6 @@ class SeatNotifier extends StateNotifier<SeatState> {
         heldSeatIds.add(seatId);
       }
 
-      // Book ticket with full BookingRequest payload
       final response = await _bookingRepo.bookTicket(
         userId: userId,
         showtimeId: showtimeId,
@@ -175,6 +239,12 @@ class SeatNotifier extends StateNotifier<SeatState> {
         await _seatRepo.cancelHoldSeat(showtimeId, seat.id, userId);
       }
     } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _stompClient?.deactivate();
+    super.dispose();
   }
 }
 

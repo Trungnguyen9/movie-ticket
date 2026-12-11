@@ -6,6 +6,7 @@ import '../../../core/theme/spacing.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/widgets/cinema_button.dart';
 import '../../../core/widgets/cinema_text_field.dart';
+import '../../../core/widgets/server_config_dialog.dart';
 import '../providers/auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -36,7 +37,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         );
 
     if (success && mounted) {
-      context.go('/home');
+      final isAdmin = ref.read(authStateProvider).isAdmin;
+      context.go(isAdmin ? '/admin' : '/home');
     }
   }
 
@@ -56,6 +58,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: IconButton(
+                      tooltip: 'Cấu hình Backend URL',
+                      icon: const Icon(Icons.settings_outlined,
+                          color: CinemaColors.textMuted),
+                      onPressed: () => showServerConfigDialog(context, ref),
+                    ),
+                  ),
                   // Brand Logo & Header
                   Center(
                     child: Container(

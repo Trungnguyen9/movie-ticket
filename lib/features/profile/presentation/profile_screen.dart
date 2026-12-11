@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/constants/api_constants.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/spacing.dart';
 import '../../../core/theme/typography.dart';
@@ -10,6 +9,7 @@ import '../../../core/widgets/cinema_badge.dart';
 import '../../../core/widgets/cinema_bottom_bar.dart';
 import '../../../core/widgets/cinema_button.dart';
 import '../../../core/widgets/cinema_dialog.dart';
+import '../../../core/widgets/server_config_dialog.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../providers/profile_provider.dart';
@@ -36,73 +36,7 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   void _showChangeServerDialog(BuildContext context, WidgetRef ref) {
-    final controller = TextEditingController(text: ApiConstants.baseUrl);
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: CinemaColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: CinemaRadius.lgAll),
-        title: Text(
-          'Cấu hình Backend URL',
-          style: CinemaTypography.condensed(
-            color: CinemaColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Máy ảo: http://10.0.2.2:8080\nWindows/Local: http://127.0.0.1:8080\nMáy thật: http://IP_LAN:8080',
-              style: CinemaTypography.condensed(
-                color: CinemaColors.textMuted,
-                fontSize: 12,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              style: CinemaTypography.condensed(
-                color: CinemaColors.textPrimary,
-                fontSize: 14,
-              ),
-              decoration: const InputDecoration(
-                hintText: 'http://10.0.2.2:8080',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              'HỦY',
-              style: CinemaTypography.condensed(
-                color: CinemaColors.textMuted,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final newUrl = controller.text.trim();
-              if (newUrl.isNotEmpty) {
-                ref.read(dioClientProvider).updateBaseUrl(newUrl);
-                Navigator.of(ctx).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Đã cập nhật Base URL: $newUrl')),
-                );
-              }
-            },
-            child: const Text('LƯU'),
-          ),
-        ],
-      ),
-    );
+    showServerConfigDialog(context, ref);
   }
 
   @override

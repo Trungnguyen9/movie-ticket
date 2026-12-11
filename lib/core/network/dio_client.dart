@@ -24,9 +24,10 @@ class DioClient {
     dio.interceptors.add(AuthInterceptor(storageService));
   }
 
-  void updateBaseUrl(String newBaseUrl) {
+  Future<void> updateBaseUrl(String newBaseUrl) async {
     ApiConstants.baseUrl = newBaseUrl;
     dio.options.baseUrl = newBaseUrl;
+    await storageService.saveBaseUrl(newBaseUrl);
   }
 }
 
