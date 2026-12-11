@@ -3,16 +3,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ApiConstants {
   // Base URL configuration:
-  // For Android Emulator: http://10.0.2.2:8080
-  // For iOS Simulator / macOS / Web: http://127.0.0.1:8080
-  // For Physical Device: configure LAN IP via Server Settings (persisted locally)
-  static String get defaultBaseUrl {
-    if (!kIsWeb && Platform.isIOS) {
-      return 'http://127.0.0.1:8080';
-    }
-    return 'http://10.0.2.2:8080';
-  }
-
+  // For Android Emulator: 10.0.2.2:8080
+  // For Localhost / Windows desktop: 127.0.0.1:8080 or localhost:8080
+  // For Physical Device: replace with your local PC LAN IP (e.g. 192.168.1.x:8080)
+  static const String defaultBaseUrl = 'http://127.0.0.1:8080';
   static String baseUrl = defaultBaseUrl;
 
   /// WebSocket STOMP endpoint compatible with Spring Boot SockJS (`/ws/websocket`)
@@ -36,7 +30,7 @@ class ApiConstants {
   static const String resetPassword = '/auth/reset-password';
 
   // User endpoints
-  static const String userInfo = '/user/info';
+  static const String users = '/user'; // /user/{id}
 
   // Movies & Categories (Public)
   static const String publicMovies = '/public/movies';
@@ -51,7 +45,7 @@ class ApiConstants {
   static const String showtimeDetail = '/user/showtime'; // /user/showtime/{showtimeId}
 
   // Seats & Booking
-  static const String seats = '/user/seat/get'; // ?auditoriumId={}&showtimeId={}
+  static const String seats = '/user/seat/get'; // ?showtimeId={}&userId={}
   static const String holdSeat = '/user/seat/hold';
   static const String cancelHoldSeat = '/user/seat/cancel-hold';
   static const String bookTicket = '/user/book';

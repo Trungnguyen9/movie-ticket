@@ -12,8 +12,7 @@ class AuthRepository {
     final result = await _remoteDataSource.login(email, password);
     final normalizedRole = RoleUtils.normalize(result.role);
     await _storageService.saveToken(result.token);
-    await _storageService.saveUserId(result.userId);
-    await _storageService.saveUserRole(normalizedRole);
+    await _storageService.saveUserRole(result.role);
     await _storageService.saveUserEmail(email);
     return normalizedRole;
   }

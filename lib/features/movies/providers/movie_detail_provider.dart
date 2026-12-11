@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/storage/secure_storage_service.dart';
-import '../../../core/utils/user_session_helper.dart';
+import '../../../core/network/api_failure.dart';
 import '../../../data/datasources/showtime_remote_datasource.dart';
 import '../../../data/datasources/ticket_remote_datasource.dart';
 import '../../../data/models/movie_model.dart';
@@ -34,7 +34,7 @@ class MovieDetailState {
   final ShowtimeModel? selectedShowtime;
   final List<RatingModel> ratings;
   final bool isSubmittingRating;
-  final String? error;
+  final ApiFailure? error;
 
   MovieDetailState({
     this.isLoading = false,
@@ -63,7 +63,7 @@ class MovieDetailState {
     bool clearSelectedShowtime = false,
     List<RatingModel>? ratings,
     bool? isSubmittingRating,
-    String? error,
+    ApiFailure? error,
   }) {
     return MovieDetailState(
       isLoading: isLoading ?? this.isLoading,
@@ -113,7 +113,7 @@ class MovieDetailNotifier extends StateNotifier<MovieDetailState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: e.toString().replaceAll('Exception: ', ''),
+        error: ApiFailure.from(e),
       );
     }
   }
@@ -142,6 +142,7 @@ class MovieDetailNotifier extends StateNotifier<MovieDetailState> {
         isLoading: false,
         showtimes: [],
         clearSelectedShowtime: true,
+        error: ApiFailure.from(e),
       );
     }
   }
@@ -153,8 +154,8 @@ class MovieDetailNotifier extends StateNotifier<MovieDetailState> {
   Future<bool> submitRating(double score, String comment) async {
     state = state.copyWith(isSubmittingRating: true);
     try {
-      final userId = await resolveUserId(_storage, _ticketRepo);
-      final success = await _ticketRepo.rateMovie(
+      final userId = await _storage.getUserIdFromToken();
+      final success = userId != null && await _ticketRepo.rateMovie(
         userId,
         movieId,
         score.round(),

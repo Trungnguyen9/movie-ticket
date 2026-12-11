@@ -18,7 +18,10 @@ class SeatSelectionScreen extends ConsumerWidget {
 
   bool _isCoupleSeat(SeatModel seat) {
     final name = seat.type.name.toUpperCase();
-    return name.contains('COUPLE') || name.contains('DOUBLE') || name.contains('DOI') || name.contains('ĐÔI');
+    return name.contains('COUPLE') ||
+        name.contains('DOUBLE') ||
+        name.contains('DOI') ||
+        name.contains('ĐÔI');
   }
 
   @override
@@ -33,13 +36,15 @@ class SeatSelectionScreen extends ConsumerWidget {
       );
     }
 
-    if (state.error != null && state.seats.isEmpty) {
+    if (state.error != null &&
+        (state.seats.isEmpty || state.error!.requiresLogin)) {
       return Scaffold(
         backgroundColor: CinemaColors.background,
         appBar: const CinemaAppBar(title: 'Chọn Ghế Ngồi'),
         body: CinemaErrorView(
-          message: state.error!,
-          onRetry: () => ref.read(seatProvider(showtimeId).notifier).loadSeats(),
+          failure: state.error!,
+          onRetry: () =>
+              ref.read(seatProvider(showtimeId).notifier).loadSeats(),
         ),
       );
     }
@@ -55,6 +60,8 @@ class SeatSelectionScreen extends ConsumerWidget {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (!didPop) {
+          final current = ref.read(seatProvider(showtimeId));
+          if (current.isBooking || current.isUpdatingSeat) return;
           await ref.read(seatProvider(showtimeId).notifier).releaseHeldSeats();
           if (context.mounted) {
             Navigator.of(context).pop();
@@ -110,7 +117,8 @@ class SeatSelectionScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
                         color: CinemaColors.primary,
                         borderRadius: CinemaRadius.smAll,
@@ -140,19 +148,26 @@ class SeatSelectionScreen extends ConsumerWidget {
                     if (state.error != null) ...[
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
                           color: CinemaColors.errorPale,
                           borderRadius: CinemaRadius.smAll,
-                          border: Border.all(color: CinemaColors.error.withValues(alpha: 0.4)),
+                          border: Border.all(
+                            color: CinemaColors.error.withValues(alpha: 0.4),
+                          ),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.error_outline, color: CinemaColors.error, size: 18),
+                            const Icon(
+                              Icons.error_outline,
+                              color: CinemaColors.error,
+                              size: 18,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                state.error!,
+                                state.error!.message,
                                 style: CinemaTypography.condensed(
                                   color: CinemaColors.error,
                                   fontSize: 13,
@@ -168,7 +183,8 @@ class SeatSelectionScreen extends ConsumerWidget {
 
                     // Seat Grid Card
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 16),
                       decoration: BoxDecoration(
                         color: CinemaColors.surface,
                         borderRadius: CinemaRadius.lgAll,
@@ -199,16 +215,20 @@ class SeatSelectionScreen extends ConsumerWidget {
                                   ),
                                   const SizedBox(width: 8),
                                   ...seatsInRow.map((seat) {
-                                    final isSelected =
-                                        state.selectedSeats.any((s) => s.id == seat.id);
+                                    final isSelected = state.selectedSeats
+                                        .any((s) => s.id == seat.id);
                                     return Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 3),
                                       child: _buildSeatItem(
                                         seat: seat,
                                         isSelected: isSelected,
                                         isCouple: _isCoupleSeat(seat),
                                         onTap: () {
-                                          ref.read(seatProvider(showtimeId).notifier).toggleSeat(seat);
+                                          ref
+                                              .read(seatProvider(showtimeId)
+                                                  .notifier)
+                                              .toggleSeat(seat);
                                         },
                                       ),
                                     );
@@ -248,7 +268,8 @@ class SeatSelectionScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
               decoration: BoxDecoration(
                 color: CinemaColors.surface,
-                border: const Border(top: BorderSide(color: CinemaColors.border)),
+                border:
+                    const Border(top: BorderSide(color: CinemaColors.border)),
                 boxShadow: [
                   BoxShadow(
                     color: CinemaColors.navyDark.withValues(alpha: 0.08),
@@ -295,17 +316,21 @@ class SeatSelectionScreen extends ConsumerWidget {
                       text: 'TIẾP TỤC',
                       isFullWidth: false,
                       isLoading: state.isBooking,
-                      onPressed: state.selectedSeats.isNotEmpty && !state.isBooking
-                          ? () async {
-                              final response =
-                                  await ref.read(seatProvider(showtimeId).notifier).createBooking();
-                              if (response != null && context.mounted) {
-                                final encodedQr = Uri.encodeComponent(response.qrUrl);
-                                context.push(
-                                    '/payment/${response.bookingId}?qrUrl=$encodedQr&showtimeId=$showtimeId');
-                              }
-                            }
-                          : null,
+                      onPressed:
+                          state.selectedSeats.isNotEmpty &&
+                                  !state.isBooking && !state.isUpdatingSeat
+                              ? () async {
+                                  final response = await ref
+                                      .read(seatProvider(showtimeId).notifier)
+                                      .createBooking();
+                                  if (response != null && context.mounted) {
+                                    final encodedQr =
+                                        Uri.encodeComponent(response.qrUrl);
+                                    context.push(
+                                        '/payment/${response.bookingId}?qrUrl=$encodedQr&showtimeId=$showtimeId');
+                                  }
+                                }
+                              : null,
                     ),
                   ],
                 ),
@@ -327,7 +352,10 @@ class SeatSelectionScreen extends ConsumerWidget {
     Color borderColor;
     Color textColor = CinemaColors.textPrimary;
 
-    if (seat.isBooked) {
+    if (seat.isHeldByOther) {
+      seatBg = CinemaColors.warningPale;
+      borderColor = CinemaColors.warning;
+    } else if (seat.isSold) {
       seatBg = CinemaColors.seatBooked;
       borderColor = CinemaColors.seatBookedBorder;
       textColor = CinemaColors.disabledText;
@@ -360,8 +388,9 @@ class SeatSelectionScreen extends ConsumerWidget {
           border: Border.all(color: borderColor, width: isSelected ? 1.6 : 1.2),
         ),
         child: Center(
-          child: seat.isBooked
-              ? const Icon(Icons.close, size: 14, color: CinemaColors.disabledText)
+          child: seat.isSold
+              ? const Icon(Icons.close,
+                  size: 14, color: CinemaColors.disabledText)
               : Text(
                   '${seat.col}',
                   style: CinemaTypography.condensed(
@@ -389,12 +418,19 @@ class SeatSelectionScreen extends ConsumerWidget {
         spacing: 14,
         runSpacing: 8,
         children: [
-          _buildLegendItem('Thường', CinemaColors.seatAvailable, CinemaColors.seatAvailableBorder),
-          _buildLegendItem('VIP', CinemaColors.seatVip, CinemaColors.seatVipBorder),
+          _buildLegendItem('Thường', CinemaColors.seatAvailable,
+              CinemaColors.seatAvailableBorder),
+          _buildLegendItem(
+              'VIP', CinemaColors.seatVip, CinemaColors.seatVipBorder),
           if (hasCoupleSeats)
-            _buildLegendItem('Ghế đôi', CinemaColors.seatCouple, CinemaColors.seatCoupleBorder),
-          _buildLegendItem('Đang chọn', CinemaColors.seatSelected, CinemaColors.primaryDark),
-          _buildLegendItem('Đã đặt', CinemaColors.seatBooked, CinemaColors.seatBookedBorder),
+            _buildLegendItem('Ghế đôi', CinemaColors.seatCouple,
+                CinemaColors.seatCoupleBorder),
+          _buildLegendItem(
+              'Đang chọn', CinemaColors.seatSelected, CinemaColors.primaryDark),
+          _buildLegendItem(
+              'Đang được giữ', CinemaColors.warningPale, CinemaColors.warning),
+          _buildLegendItem(
+              'Đã đặt', CinemaColors.seatBooked, CinemaColors.seatBookedBorder),
         ],
       ),
     );

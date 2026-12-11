@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/colors.dart';
@@ -39,9 +40,13 @@ class TicketScreen extends ConsumerWidget {
       body: SafeArea(
         top: false,
         child: ticketAsync.when(
-          loading: () => const CinemaLoadingView(message: 'Đang tải thông tin vé...'),
+          loading: () =>
+              const CinemaLoadingView(message: 'Đang tải thông tin vé...'),
           error: (err, _) => CinemaErrorView(
-            message: 'Không thể tải thông tin vé: $err',
+            failure: ApiFailure.from(
+              err,
+              fallback: 'Không thể tải thông tin vé.',
+            ),
             onRetry: () => ref.refresh(ticketDetailProvider(ticketId)),
           ),
           data: (ticket) {
@@ -68,7 +73,8 @@ class TicketScreen extends ConsumerWidget {
                       children: [
                         // Navy Dark Header Strip
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 14),
                           color: CinemaColors.navyDark,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -76,7 +82,8 @@ class TicketScreen extends ConsumerWidget {
                               Row(
                                 children: [
                                   const Icon(Icons.confirmation_number_outlined,
-                                      color: CinemaColors.primaryLight, size: 18),
+                                      color: CinemaColors.primaryLight,
+                                      size: 18),
                                   const SizedBox(width: 8),
                                   Text(
                                     'E-TICKET #${ticket.id}',
@@ -112,7 +119,8 @@ class TicketScreen extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(height: 14),
-                              _buildTicketDetailRow('Rạp & Phòng', ticket.auditoriumName),
+                              _buildTicketDetailRow(
+                                  'Rạp & Phòng', ticket.auditoriumName),
                               _buildTicketDetailRow(
                                 'Ghế ngồi',
                                 ticket.seatNumbers.join(', '),
@@ -145,7 +153,8 @@ class TicketScreen extends ConsumerWidget {
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: CinemaRadius.mdAll,
-                                  border: Border.all(color: CinemaColors.border),
+                                  border:
+                                      Border.all(color: CinemaColors.border),
                                 ),
                                 child: CachedNetworkImage(
                                   imageUrl: ticket.qrCodeUrl,
@@ -156,7 +165,8 @@ class TicketScreen extends ConsumerWidget {
                                     width: 175,
                                     height: 175,
                                     child: Center(
-                                      child: CircularProgressIndicator(color: CinemaColors.primary),
+                                      child: CircularProgressIndicator(
+                                          color: CinemaColors.primary),
                                     ),
                                   ),
                                   errorWidget: (_, __, ___) => const SizedBox(
@@ -164,7 +174,8 @@ class TicketScreen extends ConsumerWidget {
                                     height: 175,
                                     child: Center(
                                       child: Icon(Icons.qr_code_2,
-                                          size: 84, color: CinemaColors.navyMid),
+                                          size: 84,
+                                          color: CinemaColors.navyMid),
                                     ),
                                   ),
                                 ),
@@ -234,7 +245,9 @@ class TicketScreen extends ConsumerWidget {
               textAlign: TextAlign.end,
               style: CinemaTypography.condensed(
                 color: valueColor ??
-                    (isHighlighted ? CinemaColors.primary : CinemaColors.textPrimary),
+                    (isHighlighted
+                        ? CinemaColors.primary
+                        : CinemaColors.textPrimary),
                 fontSize: 14,
                 fontWeight: isHighlighted || valueColor != null
                     ? FontWeight.w700

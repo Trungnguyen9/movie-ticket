@@ -40,17 +40,13 @@ class BookingRemoteDataSource {
   }
 
   Future<bool> cancelBooking(int bookingId, int userId) async {
-    try {
-      final response = await _client.dio.post(
-        ApiConstants.cancelBooking,
-        data: {
-          'bookingId': bookingId,
-          'userId': userId,
-        },
-      );
-      return response.statusCode == 200;
-    } catch (_) {
-      return false;
-    }
+    final response = await _client.dio.post(
+      ApiConstants.cancelBooking,
+      data: {
+        'bookingId': bookingId,
+        'userId': userId,
+      },
+    );
+    return response.statusCode == 200;
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/network/api_failure.dart';
 import '../../../data/datasources/movie_remote_datasource.dart';
 import '../../../data/models/category_model.dart';
 import '../../../data/models/movie_model.dart';
@@ -16,7 +17,7 @@ class HomeState {
   final List<CategoryModel> categories;
   final int? selectedCategoryId;
   final String searchQuery;
-  final String? error;
+  final ApiFailure? error;
 
   const HomeState({
     this.isLoading = false,
@@ -34,7 +35,7 @@ class HomeState {
     int? selectedCategoryId,
     bool clearCategory = false,
     String? searchQuery,
-    String? error,
+    ApiFailure? error,
   }) {
     return HomeState(
       isLoading: isLoading ?? this.isLoading,
@@ -72,7 +73,7 @@ class HomeNotifier extends StateNotifier<HomeState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: e.toString().replaceAll('Exception: ', ''),
+        error: ApiFailure.from(e),
       );
     }
   }
@@ -86,7 +87,7 @@ class HomeNotifier extends StateNotifier<HomeState> {
         final movies = await _repository.getMovies();
         state = state.copyWith(isLoading: false, movies: movies);
       } catch (e) {
-        state = state.copyWith(isLoading: false, error: e.toString());
+        state = state.copyWith(isLoading: false, error: ApiFailure.from(e));
       }
     } else {
       state = state.copyWith(
@@ -98,7 +99,7 @@ class HomeNotifier extends StateNotifier<HomeState> {
         final movies = await _repository.getMoviesByCategory(categoryId);
         state = state.copyWith(isLoading: false, movies: movies);
       } catch (e) {
-        state = state.copyWith(isLoading: false, error: e.toString());
+        state = state.copyWith(isLoading: false, error: ApiFailure.from(e));
       }
     }
   }
@@ -116,7 +117,7 @@ class HomeNotifier extends StateNotifier<HomeState> {
           : await _repository.searchMovies(query);
       state = state.copyWith(isLoading: false, movies: movies);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: ApiFailure.from(e));
     }
   }
 }

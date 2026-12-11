@@ -1,11 +1,10 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/network/api_failure.dart';
 import '../../../core/storage/secure_storage_service.dart';
-import '../../../core/utils/user_session_helper.dart';
 import '../../../data/models/showtime_model.dart';
 import '../../../data/repositories/booking_repository.dart';
 import '../../../data/repositories/showtime_repository.dart';
-import '../../../data/repositories/ticket_repository.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../movies/providers/movie_detail_provider.dart';
 import '../../seats/providers/seat_provider.dart';
@@ -19,7 +18,7 @@ class PaymentState {
   final bool isPolling;
   final bool isPaid;
   final bool isExpired;
-  final String? error;
+  final ApiFailure? error;
 
   const PaymentState({
     required this.bookingId,
@@ -45,7 +44,7 @@ class PaymentState {
     bool? isPolling,
     bool? isPaid,
     bool? isExpired,
-    String? error,
+    ApiFailure? error,
   }) {
     return PaymentState(
       bookingId: bookingId,
@@ -56,7 +55,7 @@ class PaymentState {
       isPolling: isPolling ?? this.isPolling,
       isPaid: isPaid ?? this.isPaid,
       isExpired: isExpired ?? this.isExpired,
-      error: error,
+      error: error ?? this.error,
     );
   }
 }
@@ -64,7 +63,6 @@ class PaymentState {
 class PaymentNotifier extends StateNotifier<PaymentState> {
   final BookingRepository _bookingRepo;
   final ShowtimeRepository _showtimeRepo;
-  final TicketRepository _ticketRepo;
   final SecureStorageService _storage;
   Timer? _countdownTimer;
   Timer? _pollingTimer;
@@ -75,11 +73,9 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
     required int showtimeId,
     required BookingRepository bookingRepo,
     required ShowtimeRepository showtimeRepo,
-    required TicketRepository ticketRepo,
     required SecureStorageService storage,
   })  : _bookingRepo = bookingRepo,
         _showtimeRepo = showtimeRepo,
-        _ticketRepo = ticketRepo,
         _storage = storage,
         super(PaymentState(
           bookingId: bookingId,
@@ -131,13 +127,23 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
     });
   }
 
-  Future<void> cancelBooking() async {
-    _pollingTimer?.cancel();
-    _countdownTimer?.cancel();
+  Future<bool> cancelBooking() async {
     try {
-      final userId = await resolveUserId(_storage, _ticketRepo);
-      await _bookingRepo.cancelBooking(state.bookingId, userId);
-    } catch (_) {}
+      final userId = await _storage.getUserIdFromToken();
+      if (userId == null) throw const ApiFailure.signIn();
+      final cancelled = await _bookingRepo.cancelBooking(state.bookingId, userId);
+      if (!cancelled) throw const ApiFailure('Không thể hủy lượt đặt vé. Vui lòng thử lại.');
+      _pollingTimer?.cancel();
+      _countdownTimer?.cancel();
+      return true;
+    } catch (error) {
+      if (mounted) {
+        state = state.copyWith(
+          error: ApiFailure.from(error, fallback: 'Không thể hủy lượt đặt vé. Vui lòng thử lại.'),
+        );
+      }
+      return false;
+    }
   }
 
   @override
@@ -148,24 +154,20 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
   }
 }
 
-final paymentProvider = StateNotifierProvider.autoDispose
-    .family<PaymentNotifier, PaymentState, Map<String, dynamic>>((ref, args) {
-  final bookingId = args['bookingId'] as int;
-  final qrUrl = args['qrUrl'] as String;
-  final showtimeId = args['showtimeId'] as int;
+typedef PaymentArgs = ({int bookingId, String qrUrl, int showtimeId});
 
+final paymentProvider = StateNotifierProvider.autoDispose
+    .family<PaymentNotifier, PaymentState, PaymentArgs>((ref, args) {
   final bookingRepo = ref.watch(bookingRepositoryProvider);
   final showtimeRepo = ref.watch(showtimeRepositoryProvider);
-  final ticketRepo = ref.watch(ticketRepositoryProvider);
   final storage = ref.watch(secureStorageProvider);
 
   return PaymentNotifier(
-    bookingId: bookingId,
-    qrUrl: qrUrl,
-    showtimeId: showtimeId,
+    bookingId: args.bookingId,
+    qrUrl: args.qrUrl,
+    showtimeId: args.showtimeId,
     bookingRepo: bookingRepo,
     showtimeRepo: showtimeRepo,
-    ticketRepo: ticketRepo,
     storage: storage,
   );
 });

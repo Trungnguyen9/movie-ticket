@@ -30,12 +30,13 @@ class _RouterRefreshNotifier extends ChangeNotifier {
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final refreshNotifier = _RouterRefreshNotifier(ref);
-  ref.onDispose(refreshNotifier.dispose);
+  final authentication = ValueNotifier(ref.read(authStateProvider).isAuthenticated);
+  ref.listen(authStateProvider.select((state) => state.isAuthenticated),
+      (_, isAuthenticated) => authentication.value = isAuthenticated);
 
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: '/home',
-    refreshListenable: refreshNotifier,
+    refreshListenable: authentication,
     routes: [
       GoRoute(
         path: '/login',
@@ -142,28 +143,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
     redirect: (context, state) {
-      final authState = ref.read(authStateProvider);
-      if (!authState.isInitialized) {
-        return null;
-      }
-
-      final isAuth = authState.isAuthenticated;
-      final isAdmin = authState.isAdmin;
-      final loc = state.matchedLocation;
-
-      final isAdminRoute = loc == '/admin' || loc.startsWith('/admin/');
-      final isProtectedUserRoute = loc.startsWith('/seat-selection') ||
-          loc.startsWith('/payment') ||
-          loc == '/tickets' ||
-          loc == '/profile' ||
-          loc.startsWith('/ticket/');
-
-      if (!isAuth) {
-        if (isAdminRoute || isProtectedUserRoute) {
-          return '/login';
-        }
-        return null;
-      }
+      final isAuth = authentication.value;
+      // If user is not authenticated and trying to access protected booking routes
+      final isProtected = state.matchedLocation.startsWith('/seat-selection') ||
+          state.matchedLocation.startsWith('/payment') ||
+          state.matchedLocation.startsWith('/ticket/') ||
+          state.matchedLocation == '/tickets' ||
+          state.matchedLocation == '/profile';
 
       if (loc == '/login' || loc == '/signup') {
         return isAdmin ? '/admin' : '/home';
@@ -180,4 +166,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
   );
+  ref.onDispose(() {
+    router.dispose();
+    authentication.dispose();
+  });
+  return router;
 });
