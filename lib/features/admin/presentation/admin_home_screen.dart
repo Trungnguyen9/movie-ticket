@@ -7,6 +7,7 @@ import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../../core/network/api_failure.dart';
 import '../../../../data/models/revenue_model.dart';
 import '../providers/admin_provider.dart';
 import 'widgets/admin_scaffold.dart';
@@ -31,7 +32,10 @@ class AdminHomeScreen extends ConsumerWidget {
         loading: () =>
             const CinemaLoadingView(message: 'Đang tải thống kê doanh thu...'),
         error: (err, _) => CinemaErrorView(
-          message: 'Không thể tải doanh thu: $err',
+          failure: ApiFailure.from(
+            err,
+            fallback: 'Không thể tải doanh thu.',
+          ),
           onRetry: () => ref.invalidate(adminRevenueProvider),
         ),
         data: (revenues) {

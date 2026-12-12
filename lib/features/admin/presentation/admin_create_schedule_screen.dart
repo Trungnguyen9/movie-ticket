@@ -18,8 +18,7 @@ class AdminCreateScheduleScreen extends ConsumerStatefulWidget {
 
 class _AdminCreateScheduleScreenState
     extends ConsumerState<AdminCreateScheduleScreen> {
-  DateTime _fromDate = DateTime.now();
-  DateTime _toDate = DateTime.now().add(const Duration(days: 2));
+  DateTime _selectedDate = DateTime.now();
   TimeOfDay _dailyStart = const TimeOfDay(hour: 9, minute: 0);
   TimeOfDay _dailyEnd = const TimeOfDay(hour: 22, minute: 0);
   bool _submitting = false;
@@ -39,8 +38,8 @@ class _AdminCreateScheduleScreenState
     try {
       await ref.read(adminRepositoryProvider).scheduleByMovie(
             movieId: widget.movieId,
-            fromDate: _fmtDate(_fromDate),
-            toDate: _fmtDate(_toDate),
+            fromDate: _fmtDate(_selectedDate),
+            toDate: _fmtDate(_selectedDate),
             dailyStart: _fmtTime(_dailyStart),
             dailyEnd: _fmtTime(_dailyEnd),
           );
@@ -84,25 +83,21 @@ class _AdminCreateScheduleScreenState
             ),
           ),
           const SizedBox(height: 12),
-          _row('Từ ngày:', _fmtDate(_fromDate)),
-          _row('Đến ngày:', _fmtDate(_toDate)),
+          _row('Ngày chiếu:', _fmtDate(_selectedDate)),
           const SizedBox(height: 8),
           CinemaButton(
             text: 'CHỌN NGÀY',
             variant: CinemaButtonVariant.secondary,
             onPressed: () async {
-              final range = await showDateRangePicker(
+              final date = await showDatePicker(
                 context: context,
+                initialDate: _selectedDate,
                 firstDate: DateTime.now(),
                 lastDate: DateTime.now().add(const Duration(days: 90)),
-                initialDateRange:
-                    DateTimeRange(start: _fromDate, end: _toDate),
               );
-              if (range != null) {
-                setState(() {
-                  _fromDate = range.start;
-                  _toDate = range.end;
-                });
+
+              if (date != null) {
+                setState(() => _selectedDate = date);
               }
             },
           ),

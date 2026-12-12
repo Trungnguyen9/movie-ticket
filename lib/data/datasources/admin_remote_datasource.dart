@@ -101,16 +101,27 @@ class AdminRemoteDataSource {
     }
   }
 
+  // Future<int> countPaidSeats(int showtimeId) async {
+  //   try {
+  //     final response = await _client.dio.get(
+  //       '${ApiConstants.adminCountSeat}/$showtimeId',
+  //     );
+  //     if (response.statusCode == 200) {
+  //       return (response.data as num?)?.toInt() ?? 0;
+  //     }
+  //   } catch (_) {}
+  //   return 0;
+  // }
   Future<int> countPaidSeats(int showtimeId) async {
-    try {
-      final response = await _client.dio.get(
-        '${ApiConstants.adminCountSeat}/$showtimeId',
-      );
-      if (response.statusCode == 200) {
-        return (response.data as num?)?.toInt() ?? 0;
-      }
-    } catch (_) {}
-    return 0;
+  final response = await _client.dio.get(
+    '${ApiConstants.adminCountSeat}/$showtimeId',
+  );
+
+  if (response.statusCode == 200) {
+    return (response.data as num).toInt();
   }
+
+  throw Exception('Không thể tải số ghế đã thanh toán');
+}
 }
 

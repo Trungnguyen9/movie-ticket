@@ -66,7 +66,7 @@ class ApiConstants {
   static const String adminUpdateMovie = '/admin/movie/update'; // /{id}
   static const String adminDeleteMovie = '/admin/movie/delete'; // /{id}
   static const String adminSchedule = '/admin/schedule';
-  static const String adminScheduleMovie = '/admin/schedule-movie';
-  static const String adminCountSeat = '/admin/count-seat'; // /{showtimeId}
+  static const String adminScheduleMovie = '/public/schedule-movie';
+  static const String adminCountSeat = '/public/count-seat'; // /{showtimeId}
 }
 

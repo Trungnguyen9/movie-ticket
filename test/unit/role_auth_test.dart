@@ -9,7 +9,6 @@ import 'package:movie_ticket_flutter/features/auth/providers/auth_provider.dart'
 
 class _FakeStorage extends SecureStorageService {
   String? _token;
-  int? _userId;
   String? _email;
   String? _role;
   String? _baseUrl;
@@ -19,12 +18,6 @@ class _FakeStorage extends SecureStorageService {
 
   @override
   Future<String?> getToken() async => _token;
-
-  @override
-  Future<void> saveUserId(int userId) async => _userId = userId;
-
-  @override
-  Future<int?> getUserId() async => _userId;
 
   @override
   Future<void> saveUserEmail(String email) async => _email = email;
@@ -47,7 +40,6 @@ class _FakeStorage extends SecureStorageService {
   @override
   Future<void> clearAll() async {
     _token = null;
-    _userId = null;
     _email = null;
     _role = null;
   }

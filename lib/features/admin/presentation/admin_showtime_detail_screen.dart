@@ -5,6 +5,7 @@ import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/theme/typography.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../../core/network/api_failure.dart';
 import '../../../../data/models/showtime_model.dart';
 import '../providers/admin_provider.dart';
 import 'widgets/admin_scaffold.dart';
@@ -93,7 +94,10 @@ class _AdminShowtimeDetailScreenState
               loading: () =>
                   const CinemaLoadingView(message: 'Đang tải suất chiếu...'),
               error: (err, _) => CinemaErrorView(
-                message: 'Không thể tải suất chiếu: $err',
+                failure: ApiFailure.from(
+                  err,
+                  fallback: 'Không thể tải suất chiếu.',
+                ),
                 onRetry: () => ref.invalidate(
                   adminShowtimesProvider(
                       (movieId: widget.movieId, date: dateStr)),
