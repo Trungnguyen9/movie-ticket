@@ -13,7 +13,8 @@ class MovieTicketApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Cinema Ticket',
       debugShowCheckedModeBanner: false,
-      theme: CinemaTheme.lightTheme,
+      theme: CinemaTheme.darkTheme,
+      themeMode: ThemeMode.dark,
       routerConfig: router,
     );
   }

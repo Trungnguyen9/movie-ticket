@@ -161,7 +161,7 @@ class CinemaMovieCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: CinemaTypography.condensed(
-                                  color: CinemaColors.primary,
+                                  color: CinemaColors.primaryLight,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                 ),

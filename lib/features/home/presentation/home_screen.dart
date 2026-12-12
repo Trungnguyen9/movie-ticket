@@ -88,7 +88,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SliverToBoxAdapter(
               child: Container(
                 decoration: const BoxDecoration(
-                  color: CinemaColors.navyDark,
+                  color: CinemaColors.surfaceElevated,
                   borderRadius: BorderRadius.only(
                     bottomLeft: Radius.circular(24),
                     bottomRight: Radius.circular(24),
@@ -135,7 +135,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       style: CinemaTypography.condensed(
                                         color: CinemaColors.navyPale,
                                         fontSize: 12,
-                                        fontWeight: FontWeight.w300,
+                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                   ],
@@ -327,55 +327,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     childAspectRatio: 0.62,
-                    crossAxisSpacing: 14,
-                    mainAxisSpacing: 16,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final movie = state.movies[index];
-                      return CinemaMovieCard(
-                        movie: movie,
-                        onTap: () {
-                          if (movie.id != null) {
-                            context.push('/movie/${movie.id}');
-                          }
-                        },
-                      );
-                    },
-                    childCount: state.movies.length,
-                  ),
-                ),
-              ),
-            // Main Grid / States
-            if (state.isLoading)
-              const SliverToBoxAdapter(
-                child: CinemaMovieGridSkeleton(),
-              )
-            else if (state.error != null)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: CinemaErrorView(
-                  failure: state.error!,
-                  onRetry: () {
-                    ref.read(homeStateProvider.notifier).loadInitialData();
-                  },
-                ),
-              )
-            else if (state.movies.isEmpty)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: CinemaEmptyView(
-                  message: 'Không tìm thấy phim nào phù hợp.',
-                  icon: Icons.movie_outlined,
-                ),
-              )
-            else
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.60,
                     crossAxisSpacing: 14,
                     mainAxisSpacing: 16,
                   ),

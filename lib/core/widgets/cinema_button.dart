@@ -49,13 +49,13 @@ class CinemaButton extends StatelessWidget {
         fg = textColor ?? Colors.white;
         break;
       case CinemaButtonVariant.secondary:
-        bg = backgroundColor ?? CinemaColors.surface;
-        fg = textColor ?? CinemaColors.navyDark;
-        border = const BorderSide(color: CinemaColors.navyDark, width: 1.3);
+        bg = backgroundColor ?? CinemaColors.surfaceElevated;
+        fg = textColor ?? CinemaColors.textPrimary;
+        border = const BorderSide(color: CinemaColors.border, width: 1.2);
         break;
       case CinemaButtonVariant.inverted:
-        bg = backgroundColor ?? CinemaColors.navyDark;
-        fg = textColor ?? Colors.white;
+        bg = backgroundColor ?? CinemaColors.textPrimary;
+        fg = textColor ?? CinemaColors.background;
         break;
       case CinemaButtonVariant.outlined:
         bg = backgroundColor ?? Colors.transparent;

@@ -82,7 +82,7 @@ class SeatSelectionScreen extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
                 decoration: const BoxDecoration(
-                  color: CinemaColors.navyDark,
+                  color: CinemaColors.surfaceElevated,
                   borderRadius: BorderRadius.only(
                     bottomLeft: Radius.circular(18),
                     bottomRight: Radius.circular(18),
@@ -370,7 +370,7 @@ class SeatSelectionScreen extends ConsumerWidget {
     } else if (seat.isVip) {
       seatBg = CinemaColors.seatVip;
       borderColor = CinemaColors.seatVipBorder;
-      textColor = CinemaColors.navyDark;
+      textColor = CinemaColors.background;
     } else {
       seatBg = CinemaColors.seatAvailable;
       borderColor = CinemaColors.seatAvailableBorder;
@@ -499,7 +499,7 @@ class CurvedScreenPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     final paint = Paint()
-      ..color = CinemaColors.navyDark
+      ..color = CinemaColors.border
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;

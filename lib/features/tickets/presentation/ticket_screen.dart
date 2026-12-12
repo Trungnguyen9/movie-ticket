@@ -75,7 +75,7 @@ class TicketScreen extends ConsumerWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 20, vertical: 14),
-                          color: CinemaColors.navyDark,
+                          color: CinemaColors.surfaceElevated,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
