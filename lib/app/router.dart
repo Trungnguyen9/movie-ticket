@@ -21,21 +21,13 @@ import '../features/seats/presentation/seat_selection_screen.dart';
 import '../features/tickets/presentation/ticket_history_screen.dart';
 import '../features/tickets/presentation/ticket_screen.dart';
 
-class _RouterRefreshNotifier extends ChangeNotifier {
-  _RouterRefreshNotifier(Ref ref) {
-    ref.listen<AuthState>(authStateProvider, (_, __) {
-      notifyListeners();
-    });
-  }
-}
-
 final routerProvider = Provider<GoRouter>((ref) {
   final authentication = ValueNotifier(ref.read(authStateProvider).isAuthenticated);
   ref.listen(authStateProvider.select((state) => state.isAuthenticated),
       (_, isAuthenticated) => authentication.value = isAuthenticated);
 
   final router = GoRouter(
-    initialLocation: '/home',
+    initialLocation: '/login',
     refreshListenable: authentication,
     routes: [
       GoRoute(
@@ -143,13 +135,30 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
     redirect: (context, state) {
-      final isAuth = authentication.value;
-      // If user is not authenticated and trying to access protected booking routes
-      final isProtected = state.matchedLocation.startsWith('/seat-selection') ||
-          state.matchedLocation.startsWith('/payment') ||
-          state.matchedLocation.startsWith('/ticket/') ||
-          state.matchedLocation == '/tickets' ||
-          state.matchedLocation == '/profile';
+      final authState = ref.read(authStateProvider);
+      final isAuth = authState.isAuthenticated;
+      final isAdmin = authState.isAdmin;
+      final loc = state.matchedLocation;
+
+      if (!authState.isInitialized) return null;
+
+      final isProtected = loc.startsWith('/seat-selection') ||
+          loc.startsWith('/payment') ||
+          loc.startsWith('/ticket/') ||
+          loc == '/tickets' ||
+          loc == '/profile';
+      final isAdminRoute = loc == '/admin' || loc.startsWith('/admin/');
+
+      if (!isAuth) {
+        if (loc == '/login' ||
+            loc == '/signup' ||
+            loc == '/reset-password' ||
+            loc == '/conditions') {
+          return null;
+        }
+        if (isProtected || isAdminRoute) return '/login';
+        return null;
+      }
 
       if (loc == '/login' || loc == '/signup') {
         return isAdmin ? '/admin' : '/home';

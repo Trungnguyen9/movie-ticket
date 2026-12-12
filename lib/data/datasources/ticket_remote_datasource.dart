@@ -10,14 +10,27 @@ class TicketRemoteDataSource {
   TicketRemoteDataSource(this._client);
 
   Future<List<TicketModel>> getUserTickets() async {
-    final response = await _client.dio.get(ApiConstants.userTickets);
-    if (response.statusCode == 200 && response.data is List) {
-      return (response.data as List)
-          .map((e) => TicketModel.fromJson(e as Map<String, dynamic>))
-          .toList();
-    }
-    return [];
+  final userId = await _client.storageService.getUserIdFromToken();
+
+  if (userId == null) {
+    throw const ApiFailure.signIn();
   }
+
+  final response = await _client.dio.get(
+    ApiConstants.userTickets,
+    queryParameters: {
+      'id': userId,
+    },
+  );
+
+  if (response.statusCode == 200 && response.data is List) {
+    return (response.data as List)
+        .map((e) => TicketModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  return [];
+}
 
   Future<TicketModel> getTicketDetail(int bookingId) async {
     final response =
