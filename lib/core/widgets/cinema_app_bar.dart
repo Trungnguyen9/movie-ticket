@@ -19,15 +19,16 @@ class CinemaAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: CinemaColors.navyDark,
-      foregroundColor: Colors.white,
+      backgroundColor: CinemaColors.background,
+      foregroundColor: CinemaColors.textPrimary,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: true,
       automaticallyImplyLeading: false,
       leading: showBack
           ? IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 19),
-              color: Colors.white,
+              icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+              color: CinemaColors.textPrimary,
               tooltip: 'Quay lại',
               onPressed: onBackClick ?? () => Navigator.of(context).maybePop(),
             )
@@ -35,7 +36,7 @@ class CinemaAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: Text(
         title,
         style: CinemaTypography.condensed(
-          color: Colors.white,
+          color: CinemaColors.textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.3,

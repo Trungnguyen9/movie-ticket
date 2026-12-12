@@ -119,7 +119,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: CinemaColors.surface,
+                      color: CinemaColors.surfaceElevated,
                       borderRadius: CinemaRadius.lgAll,
                       border: Border.all(color: CinemaColors.border),
                       boxShadow: [

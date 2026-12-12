@@ -1,66 +1,56 @@
 import 'package:flutter/material.dart';
 
-/// Tokyo Nihongo Moodboard Color Palette adapted for Modern Cinema UI.
-/// Uses Primary Red for brand identity & CTAs, Navy Dark for depth & headers,
-/// and airy light neutrals for comfortable content reading.
+/// Dark premium cinema color system.
 class CinemaColors {
   CinemaColors._();
 
-  // Primary Red – Brand Identity
-  static const Color primaryDark = Color(0xFF9B0000);
-  static const Color primary = Color(0xFFD90429);
+  static const Color background = Color(0xFF121212);
+  static const Color surface = Color(0xFF1E1E1E);
+  static const Color surfaceElevated = Color(0xFF292929);
+
+  static const Color primary = Color(0xFFE50914);
+  static const Color primaryDark = Color(0xFFB20710);
   static const Color primaryMid = Color(0xFFEF233C);
-  static const Color primaryLight = Color(0xFFF7A8A8);
-  static const Color primaryPale = Color(0xFFFDECEA);
+  static const Color primaryLight = Color(0xFFFFB3B8);
+  static const Color primaryPale = Color(0xFF3A1719);
 
-  // Secondary Navy – Depth, Navigation & Neutrals
-  static const Color navyDark = Color(0xFF282D42);
-  static const Color navyMid = Color(0xFF3D4460);
-  static const Color navyLight = Color(0xFF6B7394);
-  static const Color navyPale = Color(0xFFD0D3E0);
-  static const Color navyFaint = Color(0xFFF0F1F5);
+  static const Color navyDark = background;
+  static const Color navyMid = surfaceElevated;
+  static const Color navyLight = Color(0xFF737373);
+  static const Color navyPale = Color(0xFFD4D4D4);
+  static const Color navyFaint = surfaceElevated;
 
-  // Semantic Colors
-  static const Color success = Color(0xFF20A83A);
-  static const Color successPale = Color(0xFFE8F7EB);
-  static const Color warning = Color(0xFFF5A900);
-  static const Color warningPale = Color(0xFFFFF6E0);
-  static const Color error = Color(0xFFE52B83);
-  static const Color errorPale = Color(0xFFFCE8F2);
+  static const Color success = Color(0xFF22C55E);
+  static const Color successPale = Color(0xFF173521);
+  static const Color warning = Color(0xFFEAB308);
+  static const Color warningPale = Color(0xFF362D14);
+  static const Color error = Color(0xFFEF4444);
+  static const Color errorPale = Color(0xFF3A1B1B);
   static const Color danger = primary;
-  static const Color disabled = Color(0xFFD9D9D9);
-  static const Color disabledText = Color(0xFF8C8C8C);
-  static const Color info = navyMid;
+  static const Color disabled = Color(0xFF3A3A3A);
+  static const Color disabledText = Color(0xFF777777);
+  static const Color info = Color(0xFF60A5FA);
 
-  // Surfaces & Backgrounds (Light-first airy content)
-  static const Color background = navyFaint;
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceElevated = Color(0xFFF8F9FC);
-  static const Color surfaceDark = navyDark;
-
-  // Accent alias (Ratings / VIP highlight)
+  static const Color surfaceDark = background;
   static const Color secondary = warning;
-  static const Color secondaryDark = Color(0xFFC78600);
+  static const Color secondaryDark = Color(0xFFC69208);
 
-  // Text Colors
-  static const Color textPrimary = navyDark;
-  static const Color textSecondary = navyMid;
-  static const Color textMuted = navyLight;
-  static const Color textOnDark = Color(0xFFFFFFFF);
-  static const Color textOnDarkMuted = navyPale;
+  static const Color textPrimary = Color(0xFFF5F5F5);
+  static const Color textSecondary = Color(0xFFA3A3A3);
+  static const Color textMuted = Color(0xFF737373);
+  static const Color textOnDark = Color(0xFFF5F5F5);
+  static const Color textOnDarkMuted = Color(0xFFA3A3A3);
 
-  // Borders & Dividers
-  static const Color border = navyPale;
+  static const Color border = Color(0xFF353535);
   static const Color borderFocused = primary;
 
-  // Seat Status Colors
-  static const Color seatAvailable = Color(0xFFFFFFFF);
-  static const Color seatAvailableBorder = navyPale;
-  static const Color seatVip = warningPale;
-  static const Color seatVipBorder = warning;
-  static const Color seatCouple = errorPale;
-  static const Color seatCoupleBorder = error;
+  static const Color seatAvailable = Color(0xFFD4D4D4);
+  static const Color seatAvailableBorder = Color(0xFFE5E5E5);
+  static const Color seatVip = Color(0xFFEAB308);
+  static const Color seatVipBorder = Color(0xFFFACC15);
+  static const Color seatCouple = Color(0xFFB978FF);
+  static const Color seatCoupleBorder = Color(0xFFD0A3FF);
   static const Color seatSelected = primary;
-  static const Color seatBooked = disabled;
-  static const Color seatBookedBorder = Color(0xFFC2C2C2);
+  static const Color seatBooked = Color(0xFF404040);
+  static const Color seatBookedBorder = Color(0xFF525252);
 }

@@ -26,37 +26,22 @@ class CinemaBottomBar extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: CinemaColors.navyDark.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, -3),
+            color: Colors.black.withValues(alpha: 0.24),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
           ),
         ],
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(
-                index: 0,
-                icon: Icons.movie_outlined,
-                activeIcon: Icons.movie,
-                label: 'Trang chủ',
-              ),
-              _buildNavItem(
-                index: 1,
-                icon: Icons.confirmation_number_outlined,
-                activeIcon: Icons.confirmation_number,
-                label: 'Vé của tôi',
-              ),
-              _buildNavItem(
-                index: 2,
-                icon: Icons.person_outline,
-                activeIcon: Icons.person,
-                label: 'Cá nhân',
-              ),
+              _buildNavItem(index: 0, icon: Icons.movie_outlined, activeIcon: Icons.movie_rounded, label: 'Trang chủ'),
+              _buildNavItem(index: 1, icon: Icons.confirmation_number_outlined, activeIcon: Icons.confirmation_number_rounded, label: 'Vé của tôi'),
+              _buildNavItem(index: 2, icon: Icons.person_outline, activeIcon: Icons.person_rounded, label: 'Cá nhân'),
             ],
           ),
         ),
@@ -64,12 +49,7 @@ class CinemaBottomBar extends StatelessWidget {
     );
   }
 
-  Widget _buildNavItem({
-    required int index,
-    required IconData icon,
-    required IconData activeIcon,
-    required String label,
-  }) {
+  Widget _buildNavItem({required int index, required IconData icon, required IconData activeIcon, required String label}) {
     final isSelected = currentIndex == index;
     return Expanded(
       child: InkWell(
@@ -87,21 +67,10 @@ class CinemaBottomBar extends StatelessWidget {
                   color: isSelected ? CinemaColors.primaryPale : Colors.transparent,
                   borderRadius: CinemaRadius.pillAll,
                 ),
-                child: Icon(
-                  isSelected ? activeIcon : icon,
-                  color: isSelected ? CinemaColors.primary : CinemaColors.navyLight,
-                  size: 23,
-                ),
+                child: Icon(isSelected ? activeIcon : icon, color: isSelected ? CinemaColors.primary : CinemaColors.textSecondary, size: 23),
               ),
               const SizedBox(height: 3),
-              Text(
-                label,
-                style: CinemaTypography.condensed(
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                  color: isSelected ? CinemaColors.primary : CinemaColors.navyLight,
-                ),
-              ),
+              Text(label, style: CinemaTypography.condensed(fontSize: 12, fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400, color: isSelected ? CinemaColors.primary : CinemaColors.textSecondary)),
             ],
           ),
         ),

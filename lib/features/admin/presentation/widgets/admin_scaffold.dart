@@ -43,7 +43,8 @@ class AdminScaffold extends ConsumerWidget {
     return Scaffold(
       backgroundColor: CinemaColors.background,
       appBar: AppBar(
-        backgroundColor: CinemaColors.navyDark,
+        backgroundColor: CinemaColors.background,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: showBack
             ? IconButton(
@@ -78,13 +79,14 @@ class AdminScaffold extends ConsumerWidget {
           ? null
           : Drawer(
               backgroundColor: CinemaColors.surface,
+              surfaceTintColor: Colors.transparent,
               child: SafeArea(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Container(
                       padding: const EdgeInsets.all(20),
-                      color: CinemaColors.navyDark,
+                      color: CinemaColors.surfaceElevated,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

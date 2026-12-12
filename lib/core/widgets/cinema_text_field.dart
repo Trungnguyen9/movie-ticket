@@ -58,13 +58,13 @@ class _CinemaTextFieldState extends State<CinemaTextField> {
           decoration: InputDecoration(
             hintText: widget.hint,
             prefixIcon: widget.prefixIcon != null
-                ? Icon(widget.prefixIcon, color: CinemaColors.navyLight, size: 20)
+                ? Icon(widget.prefixIcon, color: CinemaColors.textSecondary, size: 20)
                 : null,
             suffixIcon: widget.isPassword
                 ? IconButton(
                     icon: Icon(
                       _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                      color: CinemaColors.navyLight,
+                      color: CinemaColors.textSecondary,
                       size: 20,
                     ),
                     onPressed: () {
