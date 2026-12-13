@@ -44,13 +44,14 @@ class CinemaColors {
   static const Color border = Color(0xFF353535);
   static const Color borderFocused = primary;
 
-  static const Color seatAvailable = Color(0xFFD4D4D4);
-  static const Color seatAvailableBorder = Color(0xFFE5E5E5);
+  static const Color seatAvailable = Color(0xFFE2E8F0);
+  static const Color seatAvailableBorder = Color(0xFF94A3B8);
+  static const Color seatAvailableText = Color(0xFF1E293B);
   static const Color seatVip = Color(0xFFEAB308);
   static const Color seatVipBorder = Color(0xFFFACC15);
   static const Color seatCouple = Color(0xFFB978FF);
   static const Color seatCoupleBorder = Color(0xFFD0A3FF);
-  static const Color seatSelected = primary;
+  static const Color seatSelected = primaryDark;
   static const Color seatBooked = Color(0xFF404040);
   static const Color seatBookedBorder = Color(0xFF525252);
 }
