@@ -190,9 +190,10 @@ class SeatSelectionScreen extends ConsumerWidget {
                         borderRadius: CinemaRadius.lgAll,
                         border: Border.all(color: CinemaColors.border),
                       ),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: sortedRows.map((rowLetter) {
                             final seatsInRow = rowsMap[rowLetter]!
                               ..sort((a, b) => a.col.compareTo(b.col));
@@ -206,7 +207,7 @@ class SeatSelectionScreen extends ConsumerWidget {
                                     child: Text(
                                       rowLetter,
                                       style: CinemaTypography.condensed(
-                                        color: CinemaColors.textMuted,
+                                        color: CinemaColors.textSecondary,
                                         fontWeight: FontWeight.w700,
                                         fontSize: 13,
                                       ),
@@ -233,19 +234,6 @@ class SeatSelectionScreen extends ConsumerWidget {
                                       ),
                                     );
                                   }),
-                                  const SizedBox(width: 8),
-                                  SizedBox(
-                                    width: 22,
-                                    child: Text(
-                                      rowLetter,
-                                      style: CinemaTypography.condensed(
-                                        color: CinemaColors.textMuted,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 13,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ),
                                 ],
                               ),
                             );
@@ -350,23 +338,22 @@ class SeatSelectionScreen extends ConsumerWidget {
   }) {
     Color seatBg;
     Color borderColor;
-    Color textColor = CinemaColors.textPrimary;
+    Color textColor = CinemaColors.seatAvailableText;
 
     if (seat.isHeldByOther) {
       seatBg = CinemaColors.warningPale;
       borderColor = CinemaColors.warning;
+      textColor = CinemaColors.warning;
     } else if (seat.isSold) {
       seatBg = CinemaColors.seatBooked;
       borderColor = CinemaColors.seatBookedBorder;
-      textColor = CinemaColors.disabledText;
     } else if (isSelected) {
       seatBg = CinemaColors.seatSelected;
-      borderColor = CinemaColors.primaryDark;
+      borderColor = CinemaColors.primary;
       textColor = Colors.white;
     } else if (isCouple) {
       seatBg = CinemaColors.seatCouple;
       borderColor = CinemaColors.seatCoupleBorder;
-      textColor = CinemaColors.error;
     } else if (seat.isVip) {
       seatBg = CinemaColors.seatVip;
       borderColor = CinemaColors.seatVipBorder;
@@ -390,7 +377,7 @@ class SeatSelectionScreen extends ConsumerWidget {
         child: Center(
           child: seat.isSold
               ? const Icon(Icons.close,
-                  size: 14, color: CinemaColors.disabledText)
+                  size: 14, color: CinemaColors.textSecondary)
               : Text(
                   '${seat.col}',
                   style: CinemaTypography.condensed(
@@ -426,7 +413,7 @@ class SeatSelectionScreen extends ConsumerWidget {
             _buildLegendItem('Ghế đôi', CinemaColors.seatCouple,
                 CinemaColors.seatCoupleBorder),
           _buildLegendItem(
-              'Đang chọn', CinemaColors.seatSelected, CinemaColors.primaryDark),
+              'Đang chọn', CinemaColors.seatSelected, CinemaColors.primary),
           _buildLegendItem(
               'Đang được giữ', CinemaColors.warningPale, CinemaColors.warning),
           _buildLegendItem(
