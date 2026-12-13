@@ -49,11 +49,14 @@ class AdminScaffold extends ConsumerWidget {
         leading: showBack
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+                tooltip: 'Quay lại',
                 onPressed: () => Navigator.of(context).maybePop(),
               )
             : null,
         title: Text(
           title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: CinemaTypography.condensed(
             color: Colors.white,
             fontSize: 18,

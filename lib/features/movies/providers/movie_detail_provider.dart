@@ -152,26 +152,45 @@ class MovieDetailNotifier extends StateNotifier<MovieDetailState> {
   }
 
   Future<bool> submitRating(double score, String comment) async {
+    if (state.isSubmittingRating) return false;
     state = state.copyWith(isSubmittingRating: true);
     try {
       final userId = await _storage.getUserIdFromToken();
-      final success = userId != null && await _ticketRepo.rateMovie(
-        userId,
-        movieId,
-        score.round(),
-        comment,
+      if (userId == null) return false;
+      final roundedScore = score.round();
+      final text = comment.trim();
+      final saved = await _ticketRepo.rateMovie(userId, movieId, roundedScore, text);
+      if (!saved || !mounted) return saved;
+
+      final newRating = RatingModel(
+        id: userId,
+        userName: 'Bạn',
+        score: roundedScore.toDouble(),
+        comment: text,
       );
-      if (success) {
-        final ratings = await _ticketRepo.getMovieRatings(movieId);
+      bool matchesSubmission(RatingModel rating) =>
+          rating.id == userId &&
+          rating.score == roundedScore &&
+          rating.comment.trim() == text;
+      final previousMatches = state.ratings.where(matchesSubmission).length;
+      state = state.copyWith(ratings: [newRating, ...state.ratings], error: state.error);
+
+      final ratings = await _ticketRepo.getMovieRatings(movieId);
+      if (mounted && ratings.where(matchesSubmission).length > previousMatches) {
+        final index = ratings.indexWhere(matchesSubmission);
         state = state.copyWith(
-          isSubmittingRating: false,
-          ratings: ratings,
+          ratings: [ratings[index], ...ratings.take(index), ...ratings.skip(index + 1)],
+          error: state.error,
         );
-        return true;
       }
-    } catch (_) {}
-    state = state.copyWith(isSubmittingRating: false);
-    return false;
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      if (mounted) {
+        state = state.copyWith(isSubmittingRating: false, error: state.error);
+      }
+    }
   }
 }
 

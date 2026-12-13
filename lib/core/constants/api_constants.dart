@@ -6,7 +6,7 @@ class ApiConstants {
   // For Android Emulator: 10.0.2.2:8080
   // For Localhost / Windows desktop: 127.0.0.1:8080 or localhost:8080
   // For Physical Device: replace with your local PC LAN IP (e.g. 192.168.1.x:8080)
-  static const String defaultBaseUrl = 'http://127.0.0.1:8080';
+  static const String defaultBaseUrl = 'http://192.168.101.96:8080';
   static String baseUrl = defaultBaseUrl;
 
   /// WebSocket STOMP endpoint compatible with Spring Boot SockJS (`/ws/websocket`)

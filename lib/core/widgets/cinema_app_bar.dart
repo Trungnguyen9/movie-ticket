@@ -35,6 +35,8 @@ class CinemaAppBar extends StatelessWidget implements PreferredSizeWidget {
           : null,
       title: Text(
         title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: CinemaTypography.condensed(
           color: CinemaColors.textPrimary,
           fontSize: 18,

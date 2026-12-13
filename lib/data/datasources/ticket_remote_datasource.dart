@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 import '../../core/constants/api_constants.dart';
 import '../../core/network/api_failure.dart';
 import '../../core/network/dio_client.dart';
@@ -64,6 +66,7 @@ class UserRemoteDataSource {
     try {
       final response = await _client.dio.post(
         ApiConstants.rateMovie,
+        options: Options(responseType: ResponseType.plain),
         data: {
           'userId': userId,
           'movieId': movieId,
@@ -71,7 +74,8 @@ class UserRemoteDataSource {
           'comment': comment,
         },
       );
-      return response.statusCode == 200;
+      final status = response.statusCode;
+      return status != null && status >= 200 && status < 300;
     } catch (_) {
       return false;
     }
