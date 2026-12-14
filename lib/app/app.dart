@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/theme.dart';
 import '../features/tickets/presentation/showtime_reminder_alert.dart';
+import '../features/chat/widgets/ai_chat_host.dart';
 import 'router.dart';
 
 class MovieTicketApp extends ConsumerWidget {
@@ -19,7 +20,9 @@ class MovieTicketApp extends ConsumerWidget {
       routerConfig: router,
       builder: (context, child) => ShowtimeReminderAlert(
         navigatorKey: router.routerDelegate.navigatorKey,
-        child: child ?? const SizedBox.shrink(),
+        child: AiChatHost(
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

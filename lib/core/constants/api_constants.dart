@@ -68,5 +68,8 @@ class ApiConstants {
   static const String adminSchedule = '/admin/schedule';
   static const String adminScheduleMovie = '/admin/schedule-movie';
   static const String adminCountSeat = '/admin/count-seat'; // /{showtimeId}
+
+  // AI Chat
+  static const String chat = '/user/chat';
 }
 
