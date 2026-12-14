@@ -114,9 +114,24 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
     _pollingTimer = Timer.periodic(const Duration(seconds: 3), (timer) async {
       try {
         final bookingState = await _bookingRepo.getBookingState(state.bookingId);
+        if (!mounted || !timer.isActive) return;
         if (bookingState == 1) {
           timer.cancel();
           _countdownTimer?.cancel();
+          final showtime = state.showtime;
+          final startsAt = showtime?.startsAt;
+          if (startsAt != null && startsAt.isAfter(DateTime.now())) {
+            try {
+              await _storage.saveShowtimeReminder(state.bookingId, {
+                'startsAt': startsAt.toIso8601String(),
+                'title': showtime?.movie?.title ?? '',
+                'room': showtime?.auditorium?.name ?? '',
+              });
+            } catch (_) {
+              // The confirmed payment can still open its ticket.
+            }
+          }
+          if (!mounted) return;
           state = state.copyWith(isPaid: true);
         } else if (bookingState == 2) {
           timer.cancel();
