@@ -85,6 +85,45 @@ class SecureStorageService {
     return await _storage.read(key: _baseUrlKey);
   }
 
+  Future<void> saveShowtimeReminder(
+    int bookingId,
+    Map<String, String> reminder,
+  ) async {
+    final prefix = await _showtimeReminderPrefix();
+    if (prefix == null) return;
+    await _storage.write(key: '$prefix$bookingId', value: jsonEncode(reminder));
+  }
+
+  Future<List<Map<String, dynamic>>> readShowtimeReminders() async {
+    final prefix = await _showtimeReminderPrefix();
+    if (prefix == null) return [];
+    final entries = await _storage.readAll();
+    final reminders = <Map<String, dynamic>>[];
+    for (final entry in entries.entries) {
+      if (!entry.key.startsWith(prefix)) continue;
+      try {
+        final data = jsonDecode(entry.value);
+        if (data is! Map<String, dynamic>) continue;
+        final startsAt = DateTime.tryParse(data['startsAt']?.toString() ?? '');
+        if (startsAt != null && startsAt.isAfter(DateTime.now())) {
+          reminders.add(data);
+        } else {
+          await _storage.delete(key: entry.key);
+        }
+      } on FormatException {
+        await _storage.delete(key: entry.key);
+      }
+    }
+    return reminders;
+  }
+
+  Future<String?> _showtimeReminderPrefix() async {
+    final userId = await getUserIdFromToken();
+    if (userId == null) return null;
+    final server = Uri.encodeComponent((await getBaseUrl()) ?? '');
+    return 'showtime_reminder:$server:$userId:';
+  }
+
   Future<void> clearAll() async {
     await _storage.delete(key: _tokenKey);
     await _storage.delete(key: _userIdKey);

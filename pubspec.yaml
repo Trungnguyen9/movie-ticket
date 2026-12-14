@@ -20,6 +20,8 @@ dependencies:
   # Networking
   dio: ^5.4.3+1
   stomp_dart_client: ^3.0.1
+  flutter_local_notifications: ^19.5.0
+  timezone: ^0.10.1
 
   # Security & Storage
   flutter_secure_storage: ^9.2.2

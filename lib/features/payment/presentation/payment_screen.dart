@@ -10,6 +10,7 @@ import '../../../core/widgets/cinema_badge.dart';
 import '../../../core/widgets/cinema_button.dart';
 import '../../../core/widgets/cinema_dialog.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../tickets/providers/showtime_reminder_provider.dart';
 import '../providers/payment_provider.dart';
 
 class PaymentScreen extends ConsumerWidget {
@@ -60,6 +61,7 @@ class PaymentScreen extends ConsumerWidget {
         );
       }
       if (next.isPaid && !(previous?.isPaid ?? false)) {
+        ref.invalidate(showtimeRemindersProvider);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Thanh toán thành công!'),

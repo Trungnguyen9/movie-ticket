@@ -18,6 +18,17 @@ class ShowtimeModel {
     this.showDateRaw,
   });
 
+  DateTime? get startsAt => parseStartTime(startTimeRaw);
+
+  static DateTime? parseStartTime(Object? value) {
+    if (value is String) return DateTime.tryParse(value);
+    if (value is List && value.length >= 5 && value.take(5).every((part) => part is int)) {
+      return DateTime(value[0], value[1], value[2], value[3], value[4],
+          value.length > 5 && value[5] is int ? value[5] : 0);
+    }
+    return null;
+  }
+
   /// Formatted time string like "14:30"
   String get formattedStartTime {
     if (startTimeRaw is List && (startTimeRaw as List).length >= 5) {

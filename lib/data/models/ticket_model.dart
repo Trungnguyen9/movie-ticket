@@ -1,3 +1,5 @@
+import 'showtime_model.dart';
+
 class BookingResponseModel {
   final int bookingId;
   final String qrUrl;
@@ -23,6 +25,7 @@ class TicketModel {
   final String qrCodeUrl;
   final double totalPrice;
   final String payTime;
+  final DateTime? showtimeStartsAt;
 
   const TicketModel({
     required this.id,
@@ -32,6 +35,7 @@ class TicketModel {
     required this.qrCodeUrl,
     required this.totalPrice,
     required this.payTime,
+    this.showtimeStartsAt,
   });
 
   factory TicketModel.fromJson(Map<String, dynamic> json) {
@@ -53,6 +57,7 @@ class TicketModel {
       );
     }
 
+    final showtime = json['showtime'];
     return TicketModel(
       id: (json['ticketId'] as num?)?.toInt() ??
           (json['id'] as num?)?.toInt() ??
@@ -69,6 +74,10 @@ class TicketModel {
           (json['totalPrice'] as num?)?.toDouble() ??
           0.0,
       payTime: json['payTime'] as String? ?? '',
+      showtimeStartsAt: ShowtimeModel.parseStartTime(
+        json['showtimeStartTime'] ?? json['startTime'] ??
+            (showtime is Map ? showtime['startTime'] : null),
+      ),
     );
   }
 }

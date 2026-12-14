@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/theme.dart';
+import '../features/tickets/presentation/showtime_reminder_alert.dart';
 import 'router.dart';
 
 class MovieTicketApp extends ConsumerWidget {
@@ -16,6 +17,10 @@ class MovieTicketApp extends ConsumerWidget {
       theme: CinemaTheme.darkTheme,
       themeMode: ThemeMode.dark,
       routerConfig: router,
+      builder: (context, child) => ShowtimeReminderAlert(
+        navigatorKey: router.routerDelegate.navigatorKey,
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }
