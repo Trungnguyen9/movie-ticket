@@ -2,7 +2,7 @@
 workflows:
   ios-simulator:
     name: Movie Ticket - iOS Simulator
-    max_build_duration: 60
+    max_build_duration: 120
     instance_type: mac_mini_m2
 
     environment:
@@ -14,8 +14,8 @@ workflows:
       - name: Get Flutter packages
         script: flutter pub get
 
-      - name: Install CocoaPods dependencies
-        script: find . -name "Podfile" -execdir pod install \;
+      # - name: Install CocoaPods dependencies
+      #   script: find . -name "Podfile" -execdir pod install \;
 
       - name: Build iOS Simulator
         script: flutter build ios --debug --simulator
